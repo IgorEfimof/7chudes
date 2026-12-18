@@ -2272,7 +2272,7 @@
     const maxStoryWidth = cssW - 48;
     const storyLines = [];
     let storyLine = "";
-    for (const word of storyText.split(/\\s+/)) {
+    for (const word of storyText.split(/\s+/)) {
       const candidate = storyLine ? storyLine + " " + word : word;
       if (ctx.measureText(candidate).width > maxStoryWidth && storyLine) {
         storyLines.push(storyLine);
