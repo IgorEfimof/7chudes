@@ -690,12 +690,9 @@
       const fy = FLOOR_Y[s.f];
       const ceilY = (s.f < n) ? FLOOR_Y[s.f + 1] + T : T;
       if (s.type === "spikes") {
-        // На втором уровне убираем смертельные шипы: сначала игрок
-        // должен освоить разрушающиеся плиты без блокирующих препятствий.
-        if (index !== 1) {
-          const w = 50 + Math.floor(rnd() * 3) * 14;
-          L.hazards.push(rect(s.cx - w / 2, fy - 18, w, 18));
-        }
+        // Шипы остаются частью испытания на каждом уровне.
+        const w = 50 + Math.floor(rnd() * 3) * 14;
+        L.hazards.push(rect(s.cx - w / 2, fy - 18, w, 18));
       } else if (s.type === "crumble") {
         const gl = s.cx - 116;
         for (let i = 0; i < 4; i++) {
@@ -718,6 +715,30 @@
         const half = Math.min(120, s.sw / 2 - 30);
         L.saws.push({ x0: s.cx - half, x1: s.cx + half, x: s.cx - half, dir: 1, speed: 1.1 + index * 0.1, fy, rot: 0 });
       }
+    }
+
+    // ---------- Особая карта второго чуда: террасы и тайная сокровищница ----------
+    if (index === 1) {
+      // Дополнительный маршрут над основным коридором.
+      // Платформы расположены ступенями: до тайника можно добраться прыжками.
+      L.platforms.push(
+        rect(760, 520, 150, T),
+        rect(960, 410, 155, T),
+        rect(1170, 340, 230, T),
+        rect(1450, 500, 150, T)
+      );
+
+      // Опасные участки основного пути: короткие, с местом для разбега и прыжка.
+      L.hazards.push(
+        rect(570, FLOOR_Y[0] - 18, 72, 18),
+        rect(1120, FLOOR_Y[0] - 18, 64, 18),
+        rect(820, FLOOR_Y[1] - 18, 64, 18)
+      );
+
+      // Тайная сокровищница на верхней террасе.
+      L.items.push({ x: 1270, y: 302, w: 28, h: 28, type: "chest", taken: false });
+      L.items.push({ x: 1350, y: 300, w: 20, h: 20, type: "relic", taken: false, secret: true });
+      L.items.push({ x: 1210, y: 300, w: 20, h: 20, type: "relic", taken: false, secret: true });
     }
 
     // ---------- Ключ, дверь, реликвии ----------
@@ -1027,7 +1048,13 @@
         } else {
           State.relics++;
           Sound.relic();
-          spawnParticles(it.x + 10, it.y + 10, 12, "#8ae8ff", 4, 3, 2);
+          if (it.type === "chest") {
+            showToast("Секрет найден! В сундуке спрятана древняя драгоценность.", 2600);
+            spawnParticles(it.x + 14, it.y + 14, 24, "#ffd76a", 5, 4, 2.5);
+          } else {
+            if (it.secret) showToast("Тайная реликвия найдена!", 1800);
+            spawnParticles(it.x + 10, it.y + 10, 12, "#8ae8ff", 4, 3, 2);
+          }
         }
         updateHUD();
       }
@@ -1285,6 +1312,29 @@
     ctx.fillRect(10, -2, 4, 7);
     ctx.fillRect(6, -2, 3, 5);
     ctx.restore();
+  }
+
+  function drawTreasureChest(it, tick) {
+    const bob = Math.sin(tick * 0.06) * 2;
+    const x = it.x, y = it.y + bob;
+    const glow = ctx.createRadialGradient(x + 14, y + 14, 2, x + 14, y + 14, 42);
+    glow.addColorStop(0, "rgba(255,205,75,0.34)");
+    glow.addColorStop(1, "rgba(255,205,75,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 28, y - 28, 84, 84);
+    ctx.fillStyle = "#4b2812";
+    ctx.fillRect(x, y + 10, 28, 17);
+    ctx.fillStyle = "#9a5a20";
+    ctx.fillRect(x + 1, y + 2, 26, 10);
+    ctx.fillRect(x + 3, y, 22, 5);
+    ctx.fillStyle = "#d89b35";
+    ctx.fillRect(x + 1, y + 11, 26, 3);
+    ctx.fillRect(x + 12, y + 8, 5, 13);
+    ctx.fillStyle = "#ffe08a";
+    ctx.fillRect(x + 13, y + 13, 3, 4);
+    ctx.strokeStyle = "#f2c45d";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x + 1, y + 2, 26, 25);
   }
 
   function drawRelic(it, tick) {
@@ -1808,7 +1858,7 @@
     for (const t of lvl.torches) hole(t.x, t.y - 8, 150 + Math.sin(State.tick * 0.2 + t.seed) * 6, 0.85);
     for (const cp of lvl.checkpoints) hole(cp.x + 11, cp.y - 35, cp.active ? 150 : 50, cp.active ? 0.85 : 0.5);
     for (const f of lvl.fires) { const st = fireState(f); if (st) hole(f.x + f.w / 2, f.fy - 30, st === 2 ? 130 : 60, st === 2 ? 0.9 : 0.5); }
-    for (const it of lvl.items) if (!it.taken) hole(it.x + it.w / 2, it.y + it.h / 2, it.type === "key" ? 120 : 70, 0.85);
+    for (const it of lvl.items) if (!it.taken) hole(it.x + it.w / 2, it.y + it.h / 2, (it.type === "key" || it.type === "chest") ? 120 : 70, 0.85);
     for (const d of lvl.doors) hole(d.x + d.w / 2, d.y + d.h / 2, d.open ? 160 : 90, 0.8);
     for (const r of lvl.rocks) if (r.state === "fall") hole(r.cx, r.y + 15, 60, 0.6);
     lctx.globalCompositeOperation = "source-over";
@@ -1987,7 +2037,9 @@
     }
     for (const it of lvl.items) {
       if (it.taken) continue;
-      if (it.type === "key") drawKey(it, State.tick); else drawRelic(it, State.tick);
+      if (it.type === "key") drawKey(it, State.tick);
+      else if (it.type === "chest") drawTreasureChest(it, State.tick);
+      else drawRelic(it, State.tick);
     }
 
     // частицы
