@@ -741,6 +741,10 @@
         rect(1000, FLOOR_Y[1] - 18, 64, 18)
       );
 
+      // Тайник за заросшей каменной плитой. Его содержимое появится только после осмотра.
+      L.gardenCache = { x: 920, y: 440, revealed: false };
+      L.items.push({ x: 910, y: 350, w: 20, h: 20, type: "relic", taken: false, secret: true, hiddenCache: true, hidden: true });
+
       // Загадка трёх садовых печатей: вода питает лист, солнце дарит жизнь.
       // Порядок решения — капля, лист, солнце.
       L.gardenPuzzle = {
@@ -1068,7 +1072,7 @@
     // --- подбор и контрольные точки ---
     const pickBox = { x: p.x - 4, y: p.y - 4, w: p.w + 8, h: p.h + 8 };
     for (const it of lvl.items) {
-      if (it.taken || it.type === "chest") continue;
+      if (it.taken || it.type === "chest" || it.hidden) continue;
       if (aabb(pickBox, it)) {
         it.taken = true;
         if (it.type === "key") {
@@ -1104,7 +1108,17 @@
       Input.actionEdge = false;
       let handled = false;
       const db = { x: p.x - 18, y: p.y - 12, w: p.w + 36, h: p.h + 24 };
-      const chest = lvl.items.find(it => it.type === "chest" && !it.taken && aabb(db, { x: it.x - 18, y: it.y - 24, w: it.w + 36, h: it.h + 34 }));
+      const cache = lvl.gardenCache;
+      if (cache && !cache.revealed && aabb(db, { x: cache.x - 38, y: cache.y - 58, w: 76, h: 58 })) {
+        handled = true;
+        cache.revealed = true;
+        const reward = lvl.items.find(it => it.hiddenCache);
+        if (reward) reward.hidden = false;
+        Sound.use();
+        showToast("За лианами обнаружена древняя реликвия! Она лежит выше на террасе.", 2800);
+        spawnParticles(cache.x, cache.y - 24, 20, "#9be7b0", 4, 3, 2);
+      }
+      const chest = !handled && lvl.items.find(it => it.type === "chest" && !it.taken && aabb(db, { x: it.x - 18, y: it.y - 24, w: it.w + 36, h: it.h + 34 }));
       if (chest) {
         handled = true;
         chest.taken = true;
@@ -1434,6 +1448,48 @@
       const yy=y+13+i*9;
       ctx.beginPath(); ctx.ellipse(x+5+(i%2)*5,yy,7,3,-0.5,0,Math.PI*2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(x+w-5-(i%2)*5,yy+3,7,3,0.5,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawGardenCache(cache, player, tick) {
+    if (!cache || cache.revealed) return;
+    const x = cache.x, y = cache.y;
+    ctx.save();
+    ctx.fillStyle = "#514633";
+    ctx.fillRect(x - 22, y - 12, 44, 12);
+    ctx.fillStyle = "#756345";
+    ctx.fillRect(x - 19, y - 17, 38, 6);
+    ctx.strokeStyle = "#293f2b";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x - 19, y - 5); ctx.quadraticCurveTo(x - 8, y - 32, x + 1, y - 13);
+    ctx.moveTo(x + 19, y - 4); ctx.quadraticCurveTo(x + 8, y - 34, x - 2, y - 15);
+    ctx.stroke();
+    ctx.fillStyle = "#477348";
+    for (let i = 0; i < 5; i++) {
+      const lx = x - 16 + i * 8;
+      ctx.beginPath();
+      ctx.ellipse(lx, y - 17 - (i % 2) * 5, 6, 3, -0.55, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const shimmer = 0.25 + (Math.sin(tick * 0.08) + 1) * 0.12;
+    ctx.fillStyle = "rgba(190,235,150," + shimmer + ")";
+    ctx.fillRect(x - 2, y - 25, 4, 3);
+    const near = player && !player.dead && aabb(
+      { x: player.x - 18, y: player.y - 12, w: player.w + 36, h: player.h + 24 },
+      { x: x - 38, y: y - 58, w: 76, h: 58 }
+    );
+    if (near) {
+      ctx.fillStyle = "rgba(15,12,8,0.88)";
+      ctx.fillRect(x - 34, y - 51, 68, 16);
+      ctx.strokeStyle = "#a8c88c";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - 34, y - 51, 68, 16);
+      ctx.fillStyle = "#e1f2c6";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ОСМОТРЕТЬ", x, y - 40);
     }
     ctx.restore();
   }
@@ -2246,6 +2302,7 @@
 
     if (State.wonderIndex === 1) {
       drawGardenPuzzle(lvl.gardenPuzzle, State.tick);
+      drawGardenCache(lvl.gardenCache, p, State.tick);
     }
     for (const sd of (lvl.secretDoors || [])) drawSecretDoor(sd, State.tick);
     const hasKey = !!State.carriedItem;
@@ -2254,7 +2311,7 @@
       drawDoor(d, near, hasKey);
     }
     for (const it of lvl.items) {
-      if (it.taken) continue;
+      if (it.taken || it.hidden) continue;
       if (it.type === "key") drawKey(it, State.tick);
       else if (it.type === "chest") {
         drawTreasureChest(it, State.tick);
