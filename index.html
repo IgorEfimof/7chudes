@@ -2248,49 +2248,57 @@
     ctx.fillText(wData.name, cx, cssH * 0.72);
     ctx.shadowBlur = 0;
 
-    ctx.fillStyle = "#a89878";
-    ctx.font = "italic 16px -apple-system, sans-serif";
-    const words = wData.desc.split(" ");
-    let line = "";
-    let y = cssH * 0.78;
-    const maxTextWidth = cssW - 100;
-    for (let n = 0; n < words.length; n++) {
-      const testLine = line + words[n] + " ";
-      const metrics = ctx.measureText(testLine);
-      if (metrics.width > maxTextWidth && n > 0) {
-        ctx.fillText(line, cx, y);
-        line = words[n] + " ";
-        y += 24;
-      } else {
-        line = testLine;
-      }
-    }
-    ctx.fillText(line, cx, y);
     ctx.globalAlpha = 1;
 
-    // Историческая бегущая строка — отдельная нижняя лента заставки.
-    const bandH = 54;
-    const bandY = cssH - bandH - 12;
+    // Историческая летопись: строки плавно поднимаются, новые входят снизу.
+    const panelH = Math.min(174, Math.max(126, cssH * 0.25));
+    const panelY = cssH - panelH - 10;
     ctx.save();
-    ctx.fillStyle = "rgba(8, 7, 5, 0.88)";
-    ctx.fillRect(0, bandY, cssW, bandH);
+    ctx.fillStyle = "rgba(8, 7, 5, 0.91)";
+    ctx.fillRect(10, panelY, cssW - 20, panelH);
+    ctx.strokeStyle = sc.accent;
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(10.75, panelY + 0.75, cssW - 21.5, panelH - 1.5);
+    ctx.globalAlpha = 1;
     ctx.fillStyle = sc.accent;
-    ctx.fillRect(0, bandY, cssW, 2);
-    ctx.font = "bold 10px -apple-system, sans-serif";
+    ctx.fillRect(11, panelY + 1, cssW - 22, 2);
+    ctx.font = "bold 11px -apple-system, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillStyle = sc.accent;
-    ctx.fillText("ИСТОРИЧЕСКИЙ ФАКТ", 18, bandY + 16);
-    const factLine = "✦  " + (wData.fact || wData.desc) + "     ✦     ";
+    ctx.fillText("ИСТОРИЧЕСКАЯ ЛЕТОПИСЬ", 22, panelY + 22);
+
+    const storyText = [wData.fact || wData.desc, wData.desc, wData.fact || wData.desc].join("   ✦   ");
     ctx.font = "14px -apple-system, sans-serif";
-    const factWidth = ctx.measureText(factLine).width;
-    const clipY = bandY + 21;
+    const maxStoryWidth = cssW - 48;
+    const storyLines = [];
+    let storyLine = "";
+    for (const word of storyText.split(/\\s+/)) {
+      const candidate = storyLine ? storyLine + " " + word : word;
+      if (ctx.measureText(candidate).width > maxStoryWidth && storyLine) {
+        storyLines.push(storyLine);
+        storyLine = word;
+      } else {
+        storyLine = candidate;
+      }
+    }
+    if (storyLine) storyLines.push(storyLine);
+
+    const lineH = 21;
+    const textTop = panelY + 43;
+    const textBottom = panelY + panelH - 8;
+    const textHeight = textBottom - textTop;
+    const cycleHeight = storyLines.length * lineH;
+    const scrollOffset = (State.tick * 0.32) % Math.max(lineH, cycleHeight);
     ctx.beginPath();
-    ctx.rect(0, clipY, cssW, bandH - 22);
+    ctx.rect(16, textTop - 3, cssW - 32, textHeight + 3);
     ctx.clip();
-    const offset = (State.tick * 0.55) % Math.max(1, factWidth);
     ctx.fillStyle = "#f3e5c5";
-    for (let x = -offset; x < cssW + factWidth; x += factWidth) {
-      ctx.fillText(factLine, x, bandY + 43);
+    ctx.font = "14px -apple-system, sans-serif";
+    for (let i = 0; i < storyLines.length * 2; i++) {
+      const y = textBottom - scrollOffset + i * lineH;
+      if (y >= textTop && y <= textBottom + lineH) {
+        ctx.fillText(storyLines[i % storyLines.length], 24, y);
+      }
     }
     ctx.restore();
 
