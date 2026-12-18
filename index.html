@@ -605,7 +605,7 @@
 
     const L = {
       W, n, index,
-      platforms: [], ladders: [], hazards: [], items: [], doors: [],
+      platforms: [], ladders: [], hazards: [], items: [], doors: [], secretDoors: [],
       movers: [], crumbles: [], saws: [], rocks: [], fires: [],
       checkpoints: [], torches: [], start: null
     };
@@ -735,10 +735,15 @@
         rect(820, FLOOR_Y[1] - 18, 64, 18)
       );
 
-      // Тайная сокровищница на верхней террасе.
+      // Тайный вход: каменная дверь перекрывает проход, пока игрок не активирует её.
+      const secretWall = rect(1390, 244, 22, 96);
+      L.platforms.push(secretWall);
+      L.secretDoors.push({ x: 1388, y: 244, w: 26, h: 96, open: false, wall: secretWall });
+      // Пол и сокровища отдельной скрытой комнаты за проходом.
+      L.platforms.push(rect(1400, 340, 250, T));
       L.items.push({ x: 1270, y: 302, w: 28, h: 28, type: "chest", taken: false });
-      L.items.push({ x: 1350, y: 300, w: 20, h: 20, type: "relic", taken: false, secret: true });
-      L.items.push({ x: 1210, y: 300, w: 20, h: 20, type: "relic", taken: false, secret: true });
+      L.items.push({ x: 1510, y: 302, w: 20, h: 20, type: "relic", taken: false, secret: true });
+      L.items.push({ x: 1570, y: 302, w: 20, h: 20, type: "relic", taken: false, secret: true });
     }
 
     // ---------- Ключ, дверь, реликвии ----------
@@ -755,7 +760,7 @@
       L.items.push({ x: s.cx - 10, y: fy - air - 10, w: 20, h: 20, type: "relic", taken: false });
     }
     L.items.push({ x: 90, y: topY - 34, w: 20, h: 20, type: "relic", taken: false });   // за шахтой, на верхнем этаже
-    L.relicTotal = L.items.filter(i => i.type === "relic").length;
+    L.relicTotal = L.items.filter(i => i.type === "relic" || i.type === "chest").length;
 
     // ---------- Фонари (контрольные точки) ----------
     for (let f = 1; f <= n; f++) {
@@ -778,6 +783,7 @@
       for (const c of L.crumbles) { c.state = "solid"; c.gone = false; c.shake = 0; c.fall = 0; c.timer = 0; }
       for (const s of L.saws) { s.x = s.x0; s.dir = 1; }
       for (const m of L.movers) { m.x = m.x0; m.dir = 1; m.wait = 40; }
+      for (const sd of (L.secretDoors || [])) { sd.open = false; if (sd.wall) sd.wall.gone = false; }
     };
     return L;
   }
@@ -1073,6 +1079,17 @@
     if (Input.actionEdge) {
       Input.actionEdge = false;
       let handled = false;
+      for (const sd of (lvl.secretDoors || [])) {
+        const db = { x: p.x - 18, y: p.y - 12, w: p.w + 36, h: p.h + 24 };
+        if (!sd.open && aabb(db, sd)) {
+          handled = true;
+          sd.open = true;
+          if (sd.wall) sd.wall.gone = true;
+          Sound.use();
+          showToast("Секретный проход открыт! За стеной спрятана сокровищница.", 2800);
+          spawnParticles(sd.x + sd.w / 2, sd.y + sd.h / 2, 22, "#d9bd79", 4, 3, 2.5);
+        }
+      }
       for (const d of lvl.doors) {
         const db = { x: p.x - 14, y: p.y - 10, w: p.w + 28, h: p.h + 20 };
         if (aabb(db, d)) {
@@ -1312,6 +1329,26 @@
     ctx.fillRect(10, -2, 4, 7);
     ctx.fillRect(6, -2, 3, 5);
     ctx.restore();
+  }
+
+  function drawSecretDoor(d, tick) {
+    const x=d.x, y=d.y, w=d.w, h=d.h;
+    if (d.open) {
+      ctx.fillStyle="rgba(12,10,22,0.8)";
+      ctx.fillRect(x+5,y+5,w-10,h-5);
+      ctx.fillStyle="rgba(90,210,190,0.12)";
+      ctx.fillRect(x+8,y+8,w-16,h-8);
+      return;
+    }
+    ctx.fillStyle="#34291e"; ctx.fillRect(x-5,y-4,w+10,h+6);
+    ctx.fillStyle="#756044"; ctx.fillRect(x,y,w,h);
+    ctx.fillStyle="#a88b5b"; ctx.fillRect(x+3,y+3,w-6,5);
+    ctx.fillStyle="#51412e"; ctx.fillRect(x+4,y+13,w-8,h-18);
+    ctx.fillStyle="#d0ae68"; ctx.fillRect(x+w/2-2,y+30,4,12);
+    ctx.fillStyle="rgba(110,220,190,"+(0.18+Math.sin(tick*0.08)*0.08)+")";
+    ctx.fillRect(x+6,y+18,w-12,5);
+    ctx.strokeStyle="#c4a66a"; ctx.lineWidth=1.5;
+    ctx.strokeRect(x+1,y+1,w-2,h-2);
   }
 
   function drawTreasureChest(it, tick) {
@@ -2030,6 +2067,7 @@
     for (const s of lvl.saws) drawSaw(s);
     for (const r of lvl.rocks) drawRock(r, State.tick, tint);
 
+    for (const sd of (lvl.secretDoors || [])) drawSecretDoor(sd, State.tick);
     const hasKey = !!State.carriedItem;
     for (const d of lvl.doors) {
       const near = !p.dead && aabb({ x: p.x - 14, y: p.y - 10, w: p.w + 28, h: p.h + 20 }, d);
