@@ -1068,7 +1068,7 @@
     // --- подбор и контрольные точки ---
     const pickBox = { x: p.x - 4, y: p.y - 4, w: p.w + 8, h: p.h + 8 };
     for (const it of lvl.items) {
-      if (it.taken) continue;
+      if (it.taken || it.type === "chest") continue;
       if (aabb(pickBox, it)) {
         it.taken = true;
         if (it.type === "key") {
@@ -1104,8 +1104,19 @@
       Input.actionEdge = false;
       let handled = false;
       const db = { x: p.x - 18, y: p.y - 12, w: p.w + 36, h: p.h + 24 };
+      const chest = lvl.items.find(it => it.type === "chest" && !it.taken && aabb(db, { x: it.x - 18, y: it.y - 24, w: it.w + 36, h: it.h + 34 }));
+      if (chest) {
+        handled = true;
+        chest.taken = true;
+        chest.open = true;
+        State.relics++;
+        Sound.relic();
+        showToast("Сундук открыт! Внутри спрятана древняя драгоценность.", 2800);
+        spawnParticles(chest.x + 14, chest.y + 10, 28, "#ffd76a", 5, 4, 2.5);
+        updateHUD();
+      }
       const puzzle = lvl.gardenPuzzle;
-      if (puzzle && !puzzle.solved) {
+      if (!handled && puzzle && !puzzle.solved) {
         for (const rune of puzzle.runes) {
           const rb = { x: rune.x - 30, y: rune.y - 76, w: 60, h: 76 };
           if (aabb(db, rb)) {
@@ -1483,7 +1494,7 @@
   }
 
   function drawTreasureChest(it, tick) {
-    const bob = Math.sin(tick * 0.06) * 2;
+    const bob = it.open ? 0 : Math.sin(tick * 0.06) * 2;
     const x = it.x, y = it.y + bob;
     const glow = ctx.createRadialGradient(x + 14, y + 14, 2, x + 14, y + 14, 42);
     glow.addColorStop(0, "rgba(255,205,75,0.34)");
@@ -1493,8 +1504,18 @@
     ctx.fillStyle = "#4b2812";
     ctx.fillRect(x, y + 10, 28, 17);
     ctx.fillStyle = "#9a5a20";
-    ctx.fillRect(x + 1, y + 2, 26, 10);
-    ctx.fillRect(x + 3, y, 22, 5);
+    if (it.open) {
+      ctx.save();
+      ctx.translate(x + 2, y - 3);
+      ctx.rotate(-0.42);
+      ctx.fillRect(0, 0, 25, 9);
+      ctx.restore();
+      ctx.fillStyle = "rgba(255,218,110,0.85)";
+      ctx.fillRect(x + 6, y + 12, 16, 5);
+    } else {
+      ctx.fillRect(x + 1, y + 2, 26, 10);
+      ctx.fillRect(x + 3, y, 22, 5);
+    }
     ctx.fillStyle = "#d89b35";
     ctx.fillRect(x + 1, y + 11, 26, 3);
     ctx.fillRect(x + 12, y + 8, 5, 13);
@@ -2235,8 +2256,21 @@
     for (const it of lvl.items) {
       if (it.taken) continue;
       if (it.type === "key") drawKey(it, State.tick);
-      else if (it.type === "chest") drawTreasureChest(it, State.tick);
-      else drawRelic(it, State.tick);
+      else if (it.type === "chest") {
+        drawTreasureChest(it, State.tick);
+        const nearChest = !it.taken && !p.dead && aabb({ x: p.x - 18, y: p.y - 12, w: p.w + 36, h: p.h + 24 }, { x: it.x - 18, y: it.y - 24, w: it.w + 36, h: it.h + 34 });
+        if (nearChest) {
+          ctx.fillStyle = "rgba(15,12,8,0.88)";
+          ctx.fillRect(it.x - 9, it.y - 23, 46, 16);
+          ctx.strokeStyle = "#d9b96e";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(it.x - 9, it.y - 23, 46, 16);
+          ctx.fillStyle = "#ffe4a0";
+          ctx.font = "bold 10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("ДЕЙСТВИЕ", it.x + 14, it.y - 12);
+        }
+      } else drawRelic(it, State.tick);
     }
 
     // частицы
