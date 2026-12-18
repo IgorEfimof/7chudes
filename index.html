@@ -2282,9 +2282,10 @@
       totalHeight += lineH;
       if (/[.!?»]$/.test(storyLines[i])) totalHeight += paragraphGap;
     }
-    const cycleHeight = Math.max(totalHeight, lineH);
-    const scrollOffset = (State.introTimer * 29 + cycleHeight * 0.52) % cycleHeight;
-    const firstY = cssH + lineH - scrollOffset;
+    // Повтор начинается только после того, как весь предыдущий текст ушёл выше экрана.
+    const cycleHeight = totalHeight + cssH + lineH * 1.5;
+    const scrollOffset = (State.introTimer * 19) % cycleHeight;
+    const firstY = (cssH - totalHeight) / 2 + lineH - scrollOffset;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
     ctx.font = "italic 19px Georgia, 'Times New Roman', serif";
