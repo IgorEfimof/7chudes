@@ -690,8 +690,12 @@
       const fy = FLOOR_Y[s.f];
       const ceilY = (s.f < n) ? FLOOR_Y[s.f + 1] + T : T;
       if (s.type === "spikes") {
-        const w = 50 + Math.floor(rnd() * 3) * 14;
-        L.hazards.push(rect(s.cx - w / 2, fy - 18, w, 18));
+        // На втором уровне убираем смертельные шипы: сначала игрок
+        // должен освоить разрушающиеся плиты без блокирующих препятствий.
+        if (index !== 1) {
+          const w = 50 + Math.floor(rnd() * 3) * 14;
+          L.hazards.push(rect(s.cx - w / 2, fy - 18, w, 18));
+        }
       } else if (s.type === "crumble") {
         const gl = s.cx - 116;
         for (let i = 0; i < 4; i++) {
