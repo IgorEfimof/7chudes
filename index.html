@@ -736,10 +736,21 @@
         rect(820, FLOOR_Y[1] - 18, 64, 18)
       );
 
-      // Тайный вход: каменная дверь перекрывает проход, пока игрок не активирует её.
+      // Загадка трёх садовых печатей: вода питает лист, солнце дарит жизнь.
+      // Порядок решения — капля, лист, солнце.
+      L.gardenPuzzle = {
+        progress: 0, solved: false,
+        runes: [
+          { x: 765, y: 520, glyph: "water", active: false },
+          { x: 1065, y: 360, glyph: "leaf", active: false },
+          { x: 1225, y: 280, glyph: "sun", active: false }
+        ]
+      };
+
+      // Тайный вход: каменная дверь откроется только после решения загадки.
       const secretWall = rect(1390, 244, 22, 96);
       L.platforms.push(secretWall);
-      L.secretDoors.push({ x: 1388, y: 244, w: 26, h: 96, open: false, wall: secretWall });
+      L.secretDoors.push({ x: 1388, y: 244, w: 26, h: 96, open: false, wall: secretWall, requiresPuzzle: true });
       // Пол и сокровища отдельной скрытой комнаты за проходом.
       L.platforms.push(rect(1400, 340, 250, T));
       L.items.push({ x: 1450, y: 302, w: 28, h: 28, type: "chest", taken: false });
@@ -785,6 +796,11 @@
       for (const s of L.saws) { s.x = s.x0; s.dir = 1; }
       for (const m of L.movers) { m.x = m.x0; m.dir = 1; m.wait = 40; }
       for (const sd of (L.secretDoors || [])) { sd.open = false; if (sd.wall) sd.wall.gone = false; }
+      if (L.gardenPuzzle) {
+        L.gardenPuzzle.progress = 0;
+        L.gardenPuzzle.solved = false;
+        for (const rune of L.gardenPuzzle.runes) rune.active = false;
+      }
     };
     return L;
   }
@@ -1080,15 +1096,49 @@
     if (Input.actionEdge) {
       Input.actionEdge = false;
       let handled = false;
+      const db = { x: p.x - 18, y: p.y - 12, w: p.w + 36, h: p.h + 24 };
+      const puzzle = lvl.gardenPuzzle;
+      if (puzzle && !puzzle.solved) {
+        for (const rune of puzzle.runes) {
+          const rb = { x: rune.x - 30, y: rune.y - 76, w: 60, h: 76 };
+          if (aabb(db, rb)) {
+            handled = true;
+            if (rune.active) {
+              showToast("Эта печать уже пробуждена.", 1500);
+            } else if (rune.glyph === ["water", "leaf", "sun"][puzzle.progress]) {
+              rune.active = true;
+              puzzle.progress++;
+              Sound.use();
+              spawnParticles(rune.x, rune.y - 26, 14, "#8de8d0", 3, 3, 2);
+              if (puzzle.progress === puzzle.runes.length) {
+                puzzle.solved = true;
+                showToast("Три печати пробуждены! Вернитесь к каменной двери.", 2800);
+              } else {
+                showToast("Печать откликнулась. Найдите следующий знак.", 1900);
+              }
+            } else {
+              puzzle.progress = 0;
+              for (const r of puzzle.runes) r.active = false;
+              Sound.blocked();
+              showToast("Неверный порядок! Прочтите надпись у двери: вода, лист, солнце.", 2600);
+            }
+            break;
+          }
+        }
+      }
       for (const sd of (lvl.secretDoors || [])) {
-        const db = { x: p.x - 18, y: p.y - 12, w: p.w + 36, h: p.h + 24 };
         if (!sd.open && aabb(db, sd)) {
           handled = true;
-          sd.open = true;
-          if (sd.wall) sd.wall.gone = true;
-          Sound.use();
-          showToast("Секретный проход открыт! За стеной спрятана сокровищница.", 2800);
-          spawnParticles(sd.x + sd.w / 2, sd.y + sd.h / 2, 22, "#d9bd79", 4, 3, 2.5);
+          if (sd.requiresPuzzle && puzzle && !puzzle.solved) {
+            Sound.blocked();
+            showToast("На двери надпись: «Вода питает лист, солнце дарит жизнь».", 2800);
+          } else {
+            sd.open = true;
+            if (sd.wall) sd.wall.gone = true;
+            Sound.use();
+            showToast("Секретный проход открыт! За стеной спрятана сокровищница.", 2800);
+            spawnParticles(sd.x + sd.w / 2, sd.y + sd.h / 2, 22, "#d9bd79", 4, 3, 2.5);
+          }
         }
       }
       for (const d of lvl.doors) {
@@ -1366,6 +1416,41 @@
       ctx.beginPath(); ctx.ellipse(x+w-5-(i%2)*5,yy+3,7,3,0.5,0,Math.PI*2); ctx.fill();
     }
     ctx.restore();
+  }
+
+  function drawGardenPuzzle(puzzle, tick) {
+    if (!puzzle) return;
+    for (const rune of puzzle.runes) {
+      const x = rune.x, y = rune.y;
+      ctx.fillStyle = "#332d22";
+      ctx.fillRect(x - 17, y - 13, 34, 13);
+      ctx.fillStyle = "#786746";
+      ctx.fillRect(x - 15, y - 17, 30, 5);
+      ctx.fillStyle = rune.active ? "#3e9b79" : "#514633";
+      ctx.fillRect(x - 11, y - 39, 22, 22);
+      ctx.strokeStyle = rune.active ? "#a5ffe0" : "#b99b62";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 11, y - 39, 22, 22);
+      ctx.save();
+      ctx.translate(x, y - 28);
+      ctx.strokeStyle = rune.active ? "#d4fff0" : "#d5bd83";
+      ctx.fillStyle = rune.active ? "#8cf0c9" : "#bda36b";
+      ctx.lineWidth = 2;
+      if (rune.glyph === "water") {
+        ctx.beginPath(); ctx.moveTo(0,-8); ctx.quadraticCurveTo(9,2,0,8); ctx.quadraticCurveTo(-9,2,0,-8); ctx.fill();
+      } else if (rune.glyph === "leaf") {
+        ctx.beginPath(); ctx.ellipse(0,0,5,9,-0.65,0,Math.PI*2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-5,5); ctx.lineTo(5,-5); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(0,0,5,0,Math.PI*2); ctx.stroke();
+        for(let a=0;a<8;a++){ const ang=a*Math.PI/4; ctx.beginPath(); ctx.moveTo(Math.cos(ang)*7,Math.sin(ang)*7); ctx.lineTo(Math.cos(ang)*10,Math.sin(ang)*10); ctx.stroke(); }
+      }
+      ctx.restore();
+      if (rune.active) {
+        ctx.fillStyle = "rgba(130,255,210,"+(0.16+Math.sin(tick*0.1)*0.08)+")";
+        ctx.beginPath(); ctx.arc(x,y-28,25,0,Math.PI*2); ctx.fill();
+      }
+    }
   }
 
   function drawSecretDoor(d, tick) {
@@ -2104,7 +2189,10 @@
     for (const s of lvl.saws) drawSaw(s);
     for (const r of lvl.rocks) drawRock(r, State.tick, tint);
 
-    if (State.wonderIndex === 1) drawSecretChamber(State.tick);
+    if (State.wonderIndex === 1) {
+      drawSecretChamber(State.tick);
+      drawGardenPuzzle(lvl.gardenPuzzle, State.tick);
+    }
     for (const sd of (lvl.secretDoors || [])) drawSecretDoor(sd, State.tick);
     const hasKey = !!State.carriedItem;
     for (const d of lvl.doors) {
