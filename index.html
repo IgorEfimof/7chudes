@@ -664,7 +664,10 @@
           else type = pool[Math.floor(rnd() * pool.length)];
           plan.push({ f, cx, sw, type });
           slotsInfo.push({ f, cx, type });
-          if (type === "crumble") extraGaps[f].push([cx - 116, cx + 116]);
+          if (type === "crumble") {
+            const halfGap = index === 1 ? 58 : 116;
+            extraGaps[f].push([cx - halfGap, cx + halfGap]);
+          }
           if (type === "mover")   extraGaps[f].push([cx - 130, cx + 130]);
         }
       }
@@ -694,8 +697,10 @@
         const w = 50 + Math.floor(rnd() * 3) * 14;
         L.hazards.push(rect(s.cx - w / 2, fy - 18, w, 18));
       } else if (s.type === "crumble") {
-        const gl = s.cx - 116;
-        for (let i = 0; i < 4; i++) {
+        const halfGap = index === 1 ? 58 : 116;
+        const tileCount = index === 1 ? 2 : 4;
+        const gl = s.cx - halfGap;
+        for (let i = 0; i < tileCount; i++) {
           const tile = rect(gl + i * 58, fy, 56, T);
           tile.crumble = true; tile.state = "solid"; tile.timer = 0; tile.gone = false; tile.shake = 0; tile.fall = 0;
           L.platforms.push(tile); L.crumbles.push(tile);
