@@ -2170,6 +2170,10 @@
     }
     for (const cp of lvl.checkpoints) drawCheckpoint(cp, State.tick);
 
+    // Фон скрытой сокровищницы рисуем до ловушек и предметов,
+    // чтобы стены комнаты не перекрывали огонь и сокровища.
+    if (State.wonderIndex === 1) drawSecretChamber(State.tick);
+
     // платформы
     let seed = 12345 + State.wonderIndex * 1000;
     for (const pl of lvl.platforms) {
@@ -2192,7 +2196,6 @@
     for (const r of lvl.rocks) drawRock(r, State.tick, tint);
 
     if (State.wonderIndex === 1) {
-      drawSecretChamber(State.tick);
       drawGardenPuzzle(lvl.gardenPuzzle, State.tick);
     }
     for (const sd of (lvl.secretDoors || [])) drawSecretDoor(sd, State.tick);
