@@ -2250,23 +2250,15 @@
 
     ctx.globalAlpha = 1;
 
-    // Художественная летопись: свободный текст проходит через весь экран без рамок.
+    // Полноэкранная летопись: только строки текста, без плашек, рамок и затемняющих подложек.
     ctx.save();
-    const veil = ctx.createLinearGradient(0, 0, 0, cssH);
-    veil.addColorStop(0, "rgba(5, 4, 8, 0.58)");
-    veil.addColorStop(0.22, "rgba(5, 4, 8, 0.28)");
-    veil.addColorStop(0.72, "rgba(5, 4, 8, 0.34)");
-    veil.addColorStop(1, "rgba(5, 4, 8, 0.68)");
-    ctx.fillStyle = veil;
-    ctx.fillRect(0, 0, cssW, cssH);
-
     const storyText = [
-      wData.name + ".",
-      wData.fact || wData.desc,
-      wData.desc,
-      wData.page || ""
-    ].filter(Boolean).join("     ✦     ");
-    const maxStoryWidth = cssW * 0.82;
+      wData.page || "",
+      wData.fact || "",
+      wData.desc || "",
+      "Так рассказывает древняя летопись. И камни этого места до сих пор хранят память минувших веков."
+    ].filter(Boolean).join("   ✦   ");
+    const maxStoryWidth = cssW * 0.88;
     const storyLines = [];
     ctx.font = "italic 19px Georgia, 'Times New Roman', serif";
     let storyLine = "";
@@ -2281,8 +2273,8 @@
     }
     if (storyLine) storyLines.push(storyLine);
 
-    const lineH = Math.max(29, Math.min(36, cssH * 0.045));
-    const paragraphGap = lineH * 0.55;
+    const lineH = Math.max(31, Math.min(39, cssH * 0.048));
+    const paragraphGap = lineH * 0.62;
     const lineOffsets = [];
     let totalHeight = 0;
     for (let i = 0; i < storyLines.length; i++) {
@@ -2291,23 +2283,20 @@
       if (/[.!?»]$/.test(storyLines[i])) totalHeight += paragraphGap;
     }
     const cycleHeight = Math.max(totalHeight, lineH);
-    const scrollOffset = (State.introTimer * 25 + cycleHeight * 0.58) % cycleHeight;
+    const scrollOffset = (State.introTimer * 29 + cycleHeight * 0.52) % cycleHeight;
     const firstY = cssH + lineH - scrollOffset;
-    ctx.beginPath();
-    ctx.rect(0, 0, cssW, cssH);
-    ctx.clip();
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
     ctx.font = "italic 19px Georgia, 'Times New Roman', serif";
-    for (let copy = -1; copy <= 2; copy++) {
+    ctx.fillStyle = "#f7e6c2";
+    ctx.shadowColor = "rgba(255, 205, 125, 0.72)";
+    ctx.shadowBlur = 5;
+    for (let copy = -1; copy <= 3; copy++) {
       for (let i = 0; i < storyLines.length; i++) {
         const y = firstY + copy * cycleHeight + lineOffsets[i];
         if (y < -lineH || y > cssH + lineH) continue;
-        const edgeFade = Math.max(0.18, Math.min(1, Math.min(y / 90, (cssH - y) / 90)));
-        ctx.globalAlpha = edgeFade * 0.96;
-        ctx.fillStyle = "#f4dfb0";
-        ctx.shadowColor = sc.accent;
-        ctx.shadowBlur = 9;
+        const edgeFade = Math.max(0.12, Math.min(1, Math.min(y / 75, (cssH - y) / 75)));
+        ctx.globalAlpha = edgeFade;
         ctx.fillText(storyLines[i], cssW / 2, y);
       }
     }
