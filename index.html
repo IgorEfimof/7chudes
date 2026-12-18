@@ -699,7 +699,7 @@
           tile.crumble = true; tile.state = "solid"; tile.timer = 0; tile.gone = false; tile.shake = 0; tile.fall = 0;
           L.platforms.push(tile); L.crumbles.push(tile);
         }
-        L.hazards.push(rect(gl, FLOOR_Y[s.f - 1] - 18, 232, 18));
+        if (index !== 1) L.hazards.push(rect(gl, FLOOR_Y[s.f - 1] - 18, 232, 18)); // на втором уровне оставляем безопасный нижний проход
       } else if (s.type === "mover") {
         const gl = s.cx - 130, gr = s.cx + 130;
         const m = rect(gl - 30, fy, 80, T);
