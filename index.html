@@ -2147,6 +2147,49 @@
   const btnIntroPlay = document.getElementById("btn-intro-play");
   btnIntroPlay.addEventListener("click", () => { startGame(); });
 
+  // Кинематографичная сцена первой заставки: плато Гизы на закате.
+  function drawPyramidIntroScene(cx, cy, scale) {
+    ctx.save();
+    ctx.translate(cx, cy + 4);
+    ctx.scale(scale, scale);
+    const sky = ctx.createLinearGradient(0, -150, 0, 145);
+    sky.addColorStop(0, "#211629"); sky.addColorStop(0.48, "#9a5035"); sky.addColorStop(1, "#e6a45a");
+    ctx.fillStyle = sky; ctx.fillRect(-205, -155, 410, 310);
+    const sun = ctx.createRadialGradient(105, -82, 5, 105, -82, 92);
+    sun.addColorStop(0, "rgba(255,235,174,0.95)"); sun.addColorStop(0.22, "rgba(255,190,104,0.42)"); sun.addColorStop(1, "rgba(255,170,90,0)");
+    ctx.fillStyle = sun; ctx.fillRect(5, -175, 200, 190);
+    ctx.fillStyle = "#ffe1a0"; ctx.beginPath(); ctx.arc(105, -82, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#70402f"; ctx.beginPath(); ctx.moveTo(-205,82); ctx.quadraticCurveTo(-90,28,8,83); ctx.quadraticCurveTo(115,38,205,80); ctx.lineTo(205,150); ctx.lineTo(-205,150); ctx.fill();
+    ctx.fillStyle = "#bd7946"; ctx.beginPath(); ctx.moveTo(-205,105); ctx.quadraticCurveTo(-65,55,70,105); ctx.quadraticCurveTo(150,75,205,104); ctx.lineTo(205,150); ctx.lineTo(-205,150); ctx.fill();
+    function smallPyramid(x, base, h, width) {
+      ctx.fillStyle = "#9b6845"; ctx.beginPath(); ctx.moveTo(x-width/2,base); ctx.lineTo(x,base-h); ctx.lineTo(x+width/2,base); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#e0ae70"; ctx.beginPath(); ctx.moveTo(x-width/2,base); ctx.lineTo(x,base-h); ctx.lineTo(x,base); ctx.closePath(); ctx.fill();
+    }
+    smallPyramid(-135,88,58,76); smallPyramid(145,91,48,64);
+    const peakY=-112, baseY=112, leftX=-112, rightX=112;
+    ctx.shadowColor="rgba(25,12,8,0.5)"; ctx.shadowBlur=18; ctx.shadowOffsetY=8;
+    ctx.fillStyle="#68402d"; ctx.beginPath(); ctx.moveTo(leftX,baseY); ctx.lineTo(0,peakY); ctx.lineTo(rightX,baseY); ctx.closePath(); ctx.fill();
+    ctx.shadowColor="transparent"; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    const lit=ctx.createLinearGradient(-110,-30,12,95); lit.addColorStop(0,"#f6d59a"); lit.addColorStop(1,"#b77a45");
+    ctx.fillStyle=lit; ctx.beginPath(); ctx.moveTo(leftX,baseY); ctx.lineTo(0,peakY); ctx.lineTo(0,baseY); ctx.closePath(); ctx.fill();
+    const shade=ctx.createLinearGradient(0,-80,112,80); shade.addColorStop(0,"#a66b40"); shade.addColorStop(1,"#543526");
+    ctx.fillStyle=shade; ctx.beginPath(); ctx.moveTo(0,peakY); ctx.lineTo(rightX,baseY); ctx.lineTo(0,baseY); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.moveTo(leftX,baseY); ctx.lineTo(0,peakY); ctx.lineTo(rightX,baseY); ctx.closePath(); ctx.clip();
+    for(let row=0;row<13;row++){
+      const y=-91+row*16, half=(y-peakY)*0.5;
+      ctx.strokeStyle=row%2?"rgba(91,53,31,0.34)":"rgba(255,226,169,0.34)"; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(-half,y); ctx.lineTo(half,y); ctx.stroke();
+      const step=Math.max(12,half*0.42);
+      for(let x=-half+step;x<half;x+=step){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+16);ctx.stroke();}
+    }
+    ctx.restore();
+    ctx.fillStyle="#e3ad69"; ctx.beginPath(); ctx.moveTo(-205,116); ctx.quadraticCurveTo(-80,95,25,120); ctx.quadraticCurveTo(125,100,205,118); ctx.lineTo(205,155); ctx.lineTo(-205,155); ctx.fill();
+    ctx.strokeStyle="rgba(255,225,170,0.5)"; ctx.lineWidth=2;
+    for(let i=0;i<7;i++){const x=-180+i*51+Math.sin(State.tick*0.012+i)*4,y=127+(i%3)*7;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+18,y-4,x+38,y);ctx.stroke();}
+    for(let i=0;i<24;i++){const x=((i*67+State.tick*(0.18+(i%3)*0.05))%400)-200,y=30+((i*29)%105);ctx.globalAlpha=0.2+(i%4)*0.08;ctx.fillStyle="#ffe0a5";ctx.fillRect(x,y,2,2);}
+    ctx.globalAlpha=1; ctx.restore();
+  }
+
   function drawIntroCanvas(wonderIndex, progress) {
     cssTransform();
     const wData = WONDERS_DATA[wonderIndex % WONDERS_DATA.length];
@@ -2172,23 +2215,25 @@
     const cy = cssH * 0.35;
     const scaleArt = Math.min(cssW, cssH) / 450;
 
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(scaleArt, scaleArt);
-    const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, 150);
-    glow.addColorStop(0, sc.accent + "55");
-    glow.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(-200, -200, 400, 400);
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
-    drawWonderArt(wonderIndex, sc.accent);
+    const sceneScale = Math.min(cssW / 390, cssH / 520) * 0.98;
     if (wonderIndex === 0) {
-      ctx.fillStyle = "rgba(255,200,100,0.2)";
-      ctx.beginPath(); ctx.moveTo(0, -60); ctx.lineTo(80, 60); ctx.lineTo(20, 60); ctx.fill();
-    } else if (wonderIndex === 1) {
-      for (let i = 0; i < 4; i++) { ctx.fillStyle = "rgba(100,255,100,0.4)"; ctx.fillRect(-80 + i * 10, 55 - i * 30, 160 - i * 20, 5); }
+      drawPyramidIntroScene(cx, cy, sceneScale);
+    } else {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scaleArt, scaleArt);
+      const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, 150);
+      glow.addColorStop(0, sc.accent + "55");
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(-200, -200, 400, 400);
+      ctx.fillStyle = "rgba(0,0,0,0.6)";
+      drawWonderArt(wonderIndex, sc.accent);
+      if (wonderIndex === 1) {
+        for (let i = 0; i < 4; i++) { ctx.fillStyle = "rgba(100,255,100,0.4)"; ctx.fillRect(-80 + i * 10, 55 - i * 30, 160 - i * 20, 5); }
+      }
+      ctx.restore();
     }
-    ctx.restore();
 
     ctx.globalAlpha = Math.max(0, Math.min(1, (progress - 0.3) * 2));
     ctx.fillStyle = "#ffcf6a";
