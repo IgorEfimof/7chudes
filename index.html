@@ -2283,20 +2283,21 @@
     }
     if (storyLine) storyLines.push(storyLine);
 
-    const lineH = 21;
+    const lineH = 23;
     const textTop = panelY + 43;
     const textBottom = panelY + panelH - 8;
     const textHeight = textBottom - textTop;
     const cycleHeight = storyLines.length * lineH;
-    const scrollOffset = (State.tick * 0.32) % Math.max(lineH, cycleHeight);
+    // Движение считаем по времени заставки: текст сразу виден и непрерывно поднимается.
+    const scrollOffset = (State.introTimer * 34) % Math.max(lineH, cycleHeight);
     ctx.beginPath();
     ctx.rect(16, textTop - 3, cssW - 32, textHeight + 3);
     ctx.clip();
     ctx.fillStyle = "#f3e5c5";
-    ctx.font = "14px -apple-system, sans-serif";
-    for (let i = 0; i < storyLines.length * 2; i++) {
-      const y = textBottom - scrollOffset + i * lineH;
-      if (y >= textTop && y <= textBottom + lineH) {
+    ctx.font = "15px -apple-system, sans-serif";
+    for (let i = 0; i < storyLines.length * 3; i++) {
+      const y = textTop + lineH - scrollOffset + i * lineH;
+      if (y >= textTop - lineH && y <= textBottom + lineH) {
         ctx.fillText(storyLines[i % storyLines.length], 24, y);
       }
     }
