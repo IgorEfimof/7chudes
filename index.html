@@ -2250,27 +2250,25 @@
 
     ctx.globalAlpha = 1;
 
-    // Историческая летопись: строки плавно поднимаются, новые входят снизу.
-    const panelH = Math.min(174, Math.max(126, cssH * 0.25));
-    const panelY = cssH - panelH - 10;
+    // Художественная летопись: свободный текст проходит через весь экран без рамок.
     ctx.save();
-    ctx.fillStyle = "rgba(8, 7, 5, 0.91)";
-    ctx.fillRect(10, panelY, cssW - 20, panelH);
-    ctx.strokeStyle = sc.accent;
-    ctx.globalAlpha = 0.85;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(10.75, panelY + 0.75, cssW - 21.5, panelH - 1.5);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = sc.accent;
-    ctx.fillRect(11, panelY + 1, cssW - 22, 2);
-    ctx.font = "bold 11px -apple-system, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("ИСТОРИЧЕСКАЯ ЛЕТОПИСЬ", 22, panelY + 22);
+    const veil = ctx.createLinearGradient(0, 0, 0, cssH);
+    veil.addColorStop(0, "rgba(5, 4, 8, 0.58)");
+    veil.addColorStop(0.22, "rgba(5, 4, 8, 0.28)");
+    veil.addColorStop(0.72, "rgba(5, 4, 8, 0.34)");
+    veil.addColorStop(1, "rgba(5, 4, 8, 0.68)");
+    ctx.fillStyle = veil;
+    ctx.fillRect(0, 0, cssW, cssH);
 
-    const storyText = [wData.fact || wData.desc, wData.desc, wData.fact || wData.desc].join("   ✦   ");
-    ctx.font = "14px -apple-system, sans-serif";
-    const maxStoryWidth = cssW - 48;
+    const storyText = [
+      wData.name + ".",
+      wData.fact || wData.desc,
+      wData.desc,
+      wData.page || ""
+    ].filter(Boolean).join("     ✦     ");
+    const maxStoryWidth = cssW * 0.82;
     const storyLines = [];
+    ctx.font = "italic 19px Georgia, 'Times New Roman', serif";
     let storyLine = "";
     for (const word of storyText.split(/\s+/)) {
       const candidate = storyLine ? storyLine + " " + word : word;
@@ -2283,24 +2281,38 @@
     }
     if (storyLine) storyLines.push(storyLine);
 
-    const lineH = 23;
-    const textTop = panelY + 43;
-    const textBottom = panelY + panelH - 8;
-    const textHeight = textBottom - textTop;
-    const cycleHeight = storyLines.length * lineH;
-    // Движение считаем по времени заставки: текст сразу виден и непрерывно поднимается.
-    const scrollOffset = (State.introTimer * 34) % Math.max(lineH, cycleHeight);
+    const lineH = Math.max(29, Math.min(36, cssH * 0.045));
+    const paragraphGap = lineH * 0.55;
+    const lineOffsets = [];
+    let totalHeight = 0;
+    for (let i = 0; i < storyLines.length; i++) {
+      lineOffsets.push(totalHeight);
+      totalHeight += lineH;
+      if (/[.!?»]$/.test(storyLines[i])) totalHeight += paragraphGap;
+    }
+    const cycleHeight = Math.max(totalHeight, lineH);
+    const scrollOffset = (State.introTimer * 25 + cycleHeight * 0.58) % cycleHeight;
+    const firstY = cssH + lineH - scrollOffset;
     ctx.beginPath();
-    ctx.rect(16, textTop - 3, cssW - 32, textHeight + 3);
+    ctx.rect(0, 0, cssW, cssH);
     ctx.clip();
-    ctx.fillStyle = "#f3e5c5";
-    ctx.font = "15px -apple-system, sans-serif";
-    for (let i = 0; i < storyLines.length * 3; i++) {
-      const y = textTop + lineH - scrollOffset + i * lineH;
-      if (y >= textTop - lineH && y <= textBottom + lineH) {
-        ctx.fillText(storyLines[i % storyLines.length], 24, y);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = "italic 19px Georgia, 'Times New Roman', serif";
+    for (let copy = -1; copy <= 2; copy++) {
+      for (let i = 0; i < storyLines.length; i++) {
+        const y = firstY + copy * cycleHeight + lineOffsets[i];
+        if (y < -lineH || y > cssH + lineH) continue;
+        const edgeFade = Math.max(0.18, Math.min(1, Math.min(y / 90, (cssH - y) / 90)));
+        ctx.globalAlpha = edgeFade * 0.96;
+        ctx.fillStyle = "#f4dfb0";
+        ctx.shadowColor = sc.accent;
+        ctx.shadowBlur = 9;
+        ctx.fillText(storyLines[i], cssW / 2, y);
       }
     }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
     ctx.restore();
 
     if (progress > 1.0) btnIntroPlay.classList.add("visible");
