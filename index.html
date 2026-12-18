@@ -752,10 +752,12 @@
       L.platforms.push(secretWall);
       L.secretDoors.push({ x: 1388, y: 244, w: 26, h: 96, open: false, wall: secretWall, requiresPuzzle: true });
       // Пол и сокровища отдельной скрытой комнаты за проходом.
-      L.platforms.push(rect(1400, 340, 250, T));
+      L.platforms.push(rect(1400, 340, 350, T));
       L.items.push({ x: 1450, y: 302, w: 28, h: 28, type: "chest", taken: false });
       L.items.push({ x: 1510, y: 302, w: 20, h: 20, type: "relic", taken: false, secret: true });
-      L.items.push({ x: 1570, y: 302, w: 20, h: 20, type: "relic", taken: false, secret: true });
+      L.items.push({ x: 1690, y: 302, w: 20, h: 20, type: "relic", taken: false, secret: true });
+      // Испытание сокровищницы: огненная ловушка циклически загорается и гаснет.
+      L.fires.push({ x: 1600, w: 44, fy: 340, period: 180, phase: 30, sfx: 0 });
     }
 
     // ---------- Ключ, дверь, реликвии ----------
@@ -1384,7 +1386,7 @@
 
   function drawSecretChamber(tick) {
     // Архитектура скрытой сокровищницы второго уровня.
-    const x=1394, y=238, w=258, h=102;
+    const x=1394, y=238, w=360, h=102;
     ctx.save();
     // Тёмная глубина комнаты и золотистый свет изнутри.
     const glow=ctx.createRadialGradient(1530,300,8,1530,300,150);
