@@ -936,7 +936,9 @@
       const fy = FLOOR_Y[s.f];
       const ceilY = (s.f < n) ? FLOOR_Y[s.f + 1] + T : T;
       if (s.type === "spikes") {
-        // Шипы остаются частью испытания на каждом уровне.
+        // На предпоследнем этаже седьмого чуда низкий потолок: короткие шипы здесь запрещены.
+        if (index === 6 && s.f === n - 1) continue;
+        // Шипы остаются частью испытания на остальных участках.
         const w = 50 + Math.floor(rnd() * 3) * 14;
         L.hazards.push(rect(s.cx - w / 2, fy - 18, w, 18));
       } else if (s.type === "crumble") {
