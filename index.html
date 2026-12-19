@@ -894,7 +894,7 @@
           const cx = iv[0] + sw * (i + 0.5);
           // На предпоследнем этаже седьмого чуда низкий потолок не позволяет
           // перепрыгнуть шипы — оставляем там только ловушки, проходящиеся по земле.
-          const pool = (index === 6 && f === n - 1) ? [] : ["spikes"];
+          const pool = (index === 6 && f >= n - 1) ? [] : ["spikes"];
           if (index >= 1 && f >= 1 && sw >= 420) pool.push("crumble");
           if (index >= 2) pool.push("rock");
           if (index >= 3) pool.push("fire");
