@@ -217,19 +217,15 @@
 
   /* Первый экран игры: исторический пролог и авторская подпись */
   #prologue-screen {
-    /* Пролог закреплён относительно неподвижного корневого экрана, без прокрутки документа. */
+    /* Сцена неподвижна: сам экран не прокручивается, движется только текстовая область. */
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100svh;
-    min-height: 100svh;
-    max-height: 100svh;
     z-index: 25;
     justify-content: flex-start;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    padding: max(26px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+    align-items: stretch;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
     color: #f7e6c2;
     background:
       radial-gradient(ellipse at 50% 30%, rgba(166,103,48,.25), transparent 48%),
@@ -249,6 +245,16 @@
     width: min(64vw, 350px);
     border-color: rgba(255,207,106,.1);
     transform: translate(-50%,-58%) rotate(0deg);
+  }
+  /* Единственная прокручиваемая область пролога: только карточка и только по вертикали. */
+  .prologue-scroll {
+    position: relative; z-index: 1;
+    flex: 1 1 auto; min-height: 0; width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    overflow-x: hidden; overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: max(26px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
   }
   .prologue-inner {
     position: relative; z-index: 1;
@@ -353,6 +359,7 @@
 
 <!-- Авторский вступительный экран — часть самой игры и APK -->
 <div class="overlay" id="prologue-screen">
+  <div class="prologue-scroll">
   <div class="prologue-inner">
     <div class="prologue-kicker">ИНТЕРАКТИВНОЕ ПРИКЛЮЧЕНИЕ · СЕМЬ ЭПОХ · ОДНА ТАЙНА</div>
     <h1>СЕМЬ ЧУДЕС</h1>
@@ -380,6 +387,7 @@
     </div>
     <button id="btn-prologue-play">НАЧАТЬ ПУТЕШЕСТВИЕ</button>
     <button class="prologue-secondary" id="btn-prologue-tutorial">КАК ИГРАТЬ</button>
+  </div>
   </div>
 </div>
 
