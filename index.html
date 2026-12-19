@@ -2145,13 +2145,14 @@
   //  ЗАСТАВКИ (Intro Screens)
   // ============================================================
   const btnIntroPlay = document.getElementById("btn-intro-play");
-  // На iPhone запускаем по первому отпусканию касания; click оставлен как запасной вариант.
+  // Единая обработка кнопок перехода: первое касание на iPhone запускает действие.
   function bindStartAction(button, expectedMode, action) {
     const run = (ev) => {
       if (State.mode !== expectedMode) return;
       if (ev) { ev.preventDefault(); ev.stopPropagation(); }
       action();
     };
+    button.addEventListener("touchend", run, { passive: false });
     button.addEventListener("pointerup", run);
     button.addEventListener("click", run);
   }
@@ -2577,7 +2578,7 @@
 
   // Обработчики кнопок
   bindStartAction(document.getElementById("btn-start"), "menu", () => showIntro(0));
-  document.getElementById("btn-continue").addEventListener("click", () => showIntro(loadProgress()));
+  bindStartAction(document.getElementById("btn-continue"), "menu", () => showIntro(loadProgress()));
   document.getElementById("btn-tutorial").addEventListener("click", () => {
     document.getElementById("menu-screen").classList.add("hidden");
     document.getElementById("tutorial-screen").classList.remove("hidden");
