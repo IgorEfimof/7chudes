@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Семь чудес — Наследие Профессора</title>
+<desc id="desc">Эпическая иллюстрация древнего мира: пирамида, висячие сады, храмовые колонны и золотой свет.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#071526"/><stop offset=".55" stop-color="#172b3b"/><stop offset="1" stop-color="#6b422d"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#ffe9a4"/><stop offset=".35" stop-color="#e6a84e" stop-opacity=".8"/><stop offset="1" stop-color="#e6a84e" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0b0"/><stop offset=".5" stop-color="#d9a64e"/><stop offset="1" stop-color="#805022"/></linearGradient>
+ <linearGradient id="stone" x2="1" y2="1"><stop stop-color="#d9b77d"/><stop offset="1" stop-color="#60452f"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="16"/></filter>
+ <pattern id="stars" width="130" height="110" patternUnits="userSpaceOnUse"><circle cx="18" cy="24" r="1.8" fill="#ffe9b0" opacity=".8"/><circle cx="82" cy="70" r="1.2" fill="#fff" opacity=".55"/><circle cx="116" cy="14" r="1" fill="#ffe9b0" opacity=".7"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/><rect width="1600" height="650" fill="url(#stars)"/>
+<circle cx="1110" cy="285" r="205" fill="url(#sun)" filter="url(#glow)"/><circle cx="1110" cy="285" r="92" fill="#f3cf83" opacity=".82"/>
+<path d="M0 620 Q250 520 470 610 T900 590 T1600 580 V900 H0Z" fill="#1b2630"/>
+<path d="M0 710 Q350 590 670 710 T1200 670 T1600 690 V900 H0Z" fill="#0b1722"/>
+<!-- pyramid -->
+<path d="M125 735 L400 260 L690 735Z" fill="#a77a48"/><path d="M400 260 L690 735 L480 735Z" fill="#e0b875"/><path d="M400 260 L125 735 L400 650Z" fill="#785331"/>
+<path d="M125 735H690" stroke="#f0c77d" stroke-width="8" opacity=".55"/>
+<g stroke="#3b2b20" opacity=".45" stroke-width="3"><path d="M280 468L520 468M235 545L570 545M190 625L620 625M155 690L660 690"/><path d="M330 468L330 545M420 545L420 625M520 625L520 690"/></g>
+<!-- hanging gardens -->
+<g transform="translate(760 400)">
+ <path d="M0 320H500V350H0Z" fill="#65452e"/><path d="M35 250H470V278H35Z" fill="#8a6038"/><path d="M75 180H425V208H75Z" fill="#a87945"/>
+ <g fill="#315c48"><path d="M35 250q-35-65 10-110q50 35 25 110M105 180q-35-65 10-110q50 35 25 110M180 180q-20-70 30-105q42 45 12 105M285 250q-15-75 38-105q40 50 0 105M385 180q-20-70 30-100q45 45 10 100"/></g>
+ <g fill="url(#stone)"><path d="M60 278h36v42H60zM170 278h36v42h-36zM280 278h36v42h-36zM390 278h36v42h-36z"/><path d="M100 208h34v42h-34zM220 208h34v42h-34zM340 208h34v42h-34z"/></g>
+ <g stroke="#d7ae69" stroke-width="5" fill="none"><path d="M25 320V155H475V320M55 155V95H445V155"/></g>
+</g>
+<!-- temple columns -->
+<g transform="translate(1250 475)" fill="url(#gold)" stroke="#4b3524" stroke-width="5">
+ <path d="M0 330H310V365H0Z"/><path d="M-20 80H330V110H-20Z"/><path d="M-40 50H350V80H-40Z"/>
+ <g><path d="M10 110H52V330H10Z"/><path d="M85 110H127V330H85Z"/><path d="M160 110H202V330H160Z"/><path d="M235 110H277V330H235Z"/></g>
+ <path d="M-45 50L155 -55L355 50Z"/>
+</g>
+<path d="M0 810 Q380 760 780 820 T1600 790" fill="none" stroke="#d6a65b" stroke-width="3" opacity=".55"/>
+<g fill="#f7dfaa" opacity=".75"><circle cx="720" cy="190" r="3"/><circle cx="850" cy="130" r="2"/><circle cx="980" cy="365" r="2.5"/><circle cx="1450" cy="240" r="2"/></g>
+<text x="800" y="790" text-anchor="middle" fill="#f6dfaa" font-family="Georgia,serif" font-size="54" letter-spacing="9">СЕМЬ ЧУДЕС</text>
+<text x="800" y="842" text-anchor="middle" fill="#d9b77d" font-family="Georgia,serif" font-size="25" letter-spacing="6">НАСЛЕДИЕ ПРОФЕССОРА</text>
+</svg>
