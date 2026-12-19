@@ -172,6 +172,27 @@
     font-size: clamp(14px, 4vw, 17px);
   }
 
+  /* Финальный эпилог семи чудес */
+  #epilogue-screen {
+    z-index: 25; padding: max(16px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom));
+    justify-content: flex-start; gap: 10px; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 28%, rgba(116,76,30,0.28), transparent 58%), linear-gradient(180deg, #100b08 0%, #080706 100%);
+  }
+  #epilogue-screen h1 { margin: 4px 0 0; font-size: clamp(21px, 6vw, 32px); letter-spacing: 2px; line-height: 1.2; }
+  .epilogue-kicker { color: #c9a66c; font-size: 10px; letter-spacing: 4px; font-weight: 700; }
+  .epilogue-panorama { display: block; width: min(100%, 760px); height: clamp(105px, 22vh, 190px); flex: 0 0 auto; overflow: visible; filter: drop-shadow(0 0 18px rgba(255,190,92,0.16)); }
+  .epilogue-rule { width: min(78%, 420px); height: 1px; flex: 0 0 auto; background: linear-gradient(90deg, transparent, rgba(255,207,106,0.8), transparent); }
+  .epilogue-window { position: relative; width: min(100%, 660px); flex: 1 1 auto; min-height: 90px; overflow: hidden; mask-image: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent); -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent); }
+  .epilogue-story { position: absolute; left: 0; right: 0; top: 0; color: #e8dcc8; font-family: Georgia, "Times New Roman", serif; font-size: clamp(15px, 3.9vw, 18px); line-height: 1.85; text-align: center; animation: epilogue-rise 54s linear forwards; }
+  .epilogue-story p { margin: 0 auto 20px; max-width: 590px; }
+  .epilogue-story .chapter { color: #ffcf6a; font-size: 11px; letter-spacing: 3px; margin-bottom: 18px; }
+  .epilogue-ending { color: #ffcf6a; font-family: Georgia, "Times New Roman", serif; font-size: clamp(18px, 4.8vw, 23px); line-height: 1.45; text-shadow: 0 0 22px rgba(255,190,80,0.35); opacity: 0; animation: epilogue-reveal 2.4s ease 51s forwards; margin: 0; flex: 0 0 auto; }
+  .epilogue-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; flex: 0 0 auto; }
+  .epilogue-actions button { padding: 11px 20px; font-size: clamp(12px, 3.5vw, 15px); margin-top: 2px; }
+  @keyframes epilogue-rise { from { transform: translateY(100%); } to { transform: translateY(-115%); } }
+  @keyframes epilogue-reveal { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .epilogue-story { animation-duration: 1ms; animation-delay: 0s; } .epilogue-ending { animation-delay: 0s; } }
+
   /* Стили для экрана инструкции */
   .tutorial-content {
     background: rgba(255,180,60,0.05);
@@ -485,7 +506,49 @@
   <div class="page-note" id="win-page"></div>
   <div class="stats-row" id="win-stats"></div>
   <button id="btn-next">СЛЕДУЮЩЕЕ ЧУДО</button>
+  <button id="btn-epilogue" style="display:none;">ОТКРЫТЬ ПОСЛЕДНЮЮ ЛЕТОПИСЬ</button>
   <button class="secondary" id="btn-to-menu-win">В КАБИНЕТ</button>
+</div>
+
+<!-- Заключительная летопись после седьмого чуда -->
+<div class="overlay hidden" id="epilogue-screen">
+  <div class="epilogue-kicker">СЕМЬ ЧУДЕС · ОДНА ИСТОРИЯ</div>
+  <h1>НАСЛЕДИЕ СОХРАНЕНО</h1>
+  <svg class="epilogue-panorama" viewBox="0 0 760 190" role="img" aria-label="Силуэты семи чудес света на фоне рассвета">
+    <defs>
+      <linearGradient id="epilogueGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe4a0"/><stop offset="1" stop-color="#9a6425"/></linearGradient>
+      <radialGradient id="epilogueSun"><stop offset="0" stop-color="#ffe8b0" stop-opacity=".85"/><stop offset="1" stop-color="#d89a42" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="380" cy="82" r="78" fill="url(#epilogueSun)"/>
+    <path d="M0 157 Q110 132 210 153 T420 148 T760 150 V190 H0Z" fill="#24180e"/>
+    <g fill="#24180e" stroke="url(#epilogueGold)" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M24 158 L62 82 L100 158Z M39 158 L62 112 L85 158Z"/>
+      <path d="M116 157 V122 L135 105 L154 122 V157 M108 122 L135 92 L162 122 M119 130 H151 M119 142 H151"/>
+      <path d="M184 157 V116 Q214 88 244 116 V157 M193 157 V119 Q214 100 235 119 V157 M207 157 V132 H221 V157"/>
+      <path d="M273 157 V116 L286 96 H326 L339 116 V157 M281 116 H331 M289 116 V157 M304 116 V157 M321 116 V157"/>
+      <path d="M365 157 V125 L399 103 L433 125 V157 M374 125 H424 M386 125 V157 M408 125 V157"/>
+      <path d="M458 157 V100 Q478 75 498 100 V157 M470 104 V157 M486 104 V157 M478 76 V54 M469 64 H487"/>
+      <path d="M537 157 V88 H550 V70 H565 V88 H578 V157 M532 157 H583 M550 88 V157 M565 70 V157"/>
+    </g>
+    <path d="M0 160 H760" stroke="#d6a65c" stroke-opacity=".65"/>
+    <g fill="#ffe2a0" opacity=".8"><circle cx="145" cy="42" r="1.8"/><circle cx="250" cy="28" r="1.3"/><circle cx="510" cy="36" r="1.7"/><circle cx="650" cy="55" r="1.4"/><circle cx="700" cy="22" r="1.2"/></g>
+  </svg>
+  <div class="epilogue-rule"></div>
+  <div class="epilogue-window"><div class="epilogue-story" id="epilogue-story">
+    <p class="chapter">ПОСЛЕДНЯЯ СТРАНИЦА РУКОПИСИ</p>
+    <p>Когда седьмая печать заняла своё место, Александрийский маяк вспыхнул светом, которого не видели многие столетия. Его луч прошёл над морем и коснулся каждого из семи чудес.</p>
+    <p>Камень пирамиды отозвался тихим гулом. В садах снова зазвенела вода. В опустевших чертогах Олимпии словно прозвучал далёкий гром. И там, где когда-то стояли храм, мавзолей и Колосс, на мгновение вернулась память о людях, создавших их.</p>
+    <p>Семь страниц соединились. Но они оказались не картой сокровищ и не ключом к власти. Это была история о человеческой смелости, мастерстве и стремлении оставить после себя нечто большее, чем собственное имя.</p>
+    <p>Проклятие рассеялось. Ариадна была спасена. Тайна, которую профессор Никольский искал долгие годы, наконец открылась: чудеса живут не только в камне. Они продолжаются, пока кто-то помнит их и готов пройти свой путь, несмотря на опасности.</p>
+    <p>Последняя запись в рукописи была короткой. Чернила почти выцвели, но слова сохранились:</p>
+    <p><em>«Настоящее наследие нельзя запереть в гробнице или спрятать за семью печатями. Его можно только принять — и передать дальше».</em></p>
+    <p>На рассвете маяк погас. На горизонте осталось золотое сияние, а семь древних чудес вновь обрели покой.</p>
+  </div></div>
+  <div class="epilogue-ending">Путешествие окончено.<br>Но история продолжается…</div>
+  <div class="epilogue-actions">
+    <button class="secondary" id="btn-epilogue-replay">ПЕРЕЧИТАТЬ ЛЕТОПИСЬ</button>
+    <button id="btn-epilogue-menu">В КАБИНЕТ</button>
+  </div>
 </div>
 
 <!-- Смерть -->
@@ -648,6 +711,7 @@
       fire()    { tone(120, 0.3, "sawtooth", 0.05, 200); },
       death()   { tone(300, 0.45, "sawtooth", 0.18, 60); },
       win()     { tone(523, 0.12, "sine", 0.15); setTimeout(() => tone(659, 0.12, "sine", 0.15), 120); setTimeout(() => tone(784, 0.25, "sine", 0.16), 240); },
+      epilogue() { [392, 523, 659, 784, 1046].forEach((n, i) => setTimeout(() => tone(n, 0.75, "sine", 0.055), i * 260)); },
       blocked() { tone(120, 0.08, "square", 0.08); }
     };
   })();
@@ -1423,6 +1487,7 @@
     const row = document.getElementById("win-stats");
     stats.forEach(s => { const sp = document.createElement("span"); sp.textContent = s; row.appendChild(sp); });
     document.getElementById("btn-next").style.display = last ? "none" : "";
+    document.getElementById("btn-epilogue").style.display = last ? "" : "none";
     document.getElementById("win-screen").classList.remove("hidden");
   }
 
@@ -2676,7 +2741,7 @@
   //  УПРАВЛЕНИЕ
   // ============================================================
   function hideAllOverlays() {
-    ["prologue-screen", "menu-screen", "tutorial-screen", "win-screen", "death-screen"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    ["prologue-screen", "menu-screen", "tutorial-screen", "win-screen", "epilogue-screen", "death-screen"].forEach(id => document.getElementById(id).classList.add("hidden"));
   }
 
   function showIntro(index) {
@@ -2811,6 +2876,26 @@
     showIntro((State.wonderIndex + 1) % TOTAL_WONDERS);
   });
   document.getElementById("btn-to-menu-win").addEventListener("click", goToMenu);
+  document.getElementById("btn-epilogue").addEventListener("click", () => {
+    if (State.mode !== "win" || State.wonderIndex !== TOTAL_WONDERS - 1) return;
+    hideAllOverlays();
+    State.mode = "epilogue";
+    document.getElementById("controls").classList.add("disabled");
+    document.getElementById("hud").classList.add("hidden");
+    document.getElementById("epilogue-screen").classList.remove("hidden");
+    Sound.epilogue();
+  });
+  document.getElementById("btn-epilogue-replay").addEventListener("click", () => {
+    const story = document.getElementById("epilogue-story");
+    story.style.animation = "none";
+    void story.offsetHeight;
+    story.style.animation = "";
+    const ending = document.querySelector(".epilogue-ending");
+    ending.style.animation = "none";
+    void ending.offsetHeight;
+    ending.style.animation = "";
+  });
+  document.getElementById("btn-epilogue-menu").addEventListener("click", goToMenu);
   document.getElementById("btn-retry").addEventListener("click", respawn);
 
   State.mode = "menu";
