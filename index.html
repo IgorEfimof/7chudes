@@ -1070,7 +1070,9 @@
     // полностью удаляем все шипы в полосе этого этажа независимо от источника создания.
     if (index === 6) {
       const penultimateFloorY = FLOOR_Y[n - 1];
-      L.hazards = L.hazards.filter(h => h.y < penultimateFloorY - 40 || h.y > penultimateFloorY);
+      // Удаляем все опасные полосы в широком вертикальном коридоре этого этажа.
+      // Для 7-го чуда это y=170..300; соседние этажи (y=82 и y=422) не затрагиваются.
+      L.hazards = L.hazards.filter(h => h.y < penultimateFloorY - 100 || h.y > penultimateFloorY + 30);
     }
 
     return L;
