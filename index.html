@@ -2712,9 +2712,15 @@
     document.getElementById("tutorial-screen").classList.remove("hidden");
   });
 
-  // Обработчики кнопок
-  bindStartAction(document.getElementById("btn-start"), "menu", () => showIntro(0));
-  bindStartAction(document.getElementById("btn-continue"), "menu", () => showIntro(loadProgress()));
+  // Главное меню: используем обычный click, как на уже работающей кнопке «Как играть».
+  // Не смешиваем touchend / pointerup / click: на iOS это может давать конфликт событий.
+  document.getElementById("btn-start").onclick = function () {
+    showIntro(0);
+  };
+  document.getElementById("btn-continue").onclick = function () {
+    const progress = loadProgress();
+    showIntro(progress > 0 ? progress : 0);
+  };
   document.getElementById("btn-tutorial").addEventListener("click", () => {
     document.getElementById("menu-screen").classList.add("hidden");
     document.getElementById("tutorial-screen").classList.remove("hidden");
