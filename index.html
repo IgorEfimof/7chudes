@@ -211,8 +211,10 @@
   #prologue-screen {
     position: fixed;
     inset: 0;
-    height: 100%;
-    min-height: 100%;
+    /* Стабильная высота iPhone: не меняется при появлении/скрытии панели Safari. */
+    height: 100svh;
+    min-height: 100svh;
+    max-height: 100svh;
     z-index: 25;
     justify-content: center;
     overflow-y: auto;
@@ -784,7 +786,9 @@
         const sw = len / cnt;
         for (let i = 0; i < cnt; i++) {
           const cx = iv[0] + sw * (i + 0.5);
-          const pool = ["spikes"];
+          // На предпоследнем этаже седьмого чуда низкий потолок не позволяет
+          // перепрыгнуть шипы — оставляем там только ловушки, проходящиеся по земле.
+          const pool = (index === 6 && f === n - 1) ? [] : ["spikes"];
           if (index >= 1 && f >= 1 && sw >= 420) pool.push("crumble");
           if (index >= 2) pool.push("rock");
           if (index >= 3) pool.push("fire");
