@@ -948,13 +948,13 @@
           tile.crumble = true; tile.state = "solid"; tile.timer = 0; tile.gone = false; tile.shake = 0; tile.fall = 0;
           L.platforms.push(tile); L.crumbles.push(tile);
         }
-        if (index !== 1 && index !== 5 && !(index === 6 && s.f === n)) L.hazards.push(rect(gl, FLOOR_Y[s.f - 1] - 18, 232, 18)); // на втором, шестом и над предпоследним этажом седьмого уровня не ставим длинные шипы
+        if (index !== 1 && index !== 5 && !(index === 6 && (s.f === n || s.f === n - 1))) L.hazards.push(rect(gl, FLOOR_Y[s.f - 1] - 18, 232, 18)); // на втором, шестом и над предпоследним этажом седьмого уровня не ставим длинные шипы
       } else if (s.type === "mover") {
         const gl = s.cx - 130, gr = s.cx + 130;
         const m = rect(gl - 30, fy, 80, T);
         m.mover = true; m.x0 = gl - 30; m.x1 = gr - 50; m.dir = 1; m.speed = 1.15; m.wait = 40;
         L.platforms.push(m); L.movers.push(m);
-        if (index !== 5 && !(index === 6 && s.f === n)) L.hazards.push(rect(gl, FLOOR_Y[s.f - 1] - 18, 260, 18)); // не перекрываем длинными шипами нижний проход, включая предпоследний этаж седьмого уровня
+        if (index !== 5 && !(index === 6 && (s.f === n || s.f === n - 1))) L.hazards.push(rect(gl, FLOOR_Y[s.f - 1] - 18, 260, 18)); // не перекрываем длинными шипами нижний проход, включая предпоследний этаж седьмого уровня
       } else if (s.type === "rock") {
         L.rocks.push({ cx: s.cx, w: 30, h: 30, y0: ceilY, y: ceilY, fy, state: "idle", timer: 0, vy: 0 });
       } else if (s.type === "fire") {
