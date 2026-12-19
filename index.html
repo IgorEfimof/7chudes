@@ -207,6 +207,92 @@
   #death-flash.active { opacity: 0.55; }
   #controls.disabled { display: none; }
 
+  /* Первый экран игры: исторический пролог и авторская подпись */
+  #prologue-screen {
+    z-index: 25;
+    justify-content: center;
+    overflow-y: auto;
+    padding: max(26px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+    color: #f7e6c2;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(166,103,48,.25), transparent 48%),
+      linear-gradient(160deg, rgba(10,8,7,.94), rgba(27,17,10,.97) 55%, rgba(8,7,6,.98));
+  }
+  #prologue-screen::before, #prologue-screen::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    left: 50%; top: 50%;
+    width: min(78vw, 430px); aspect-ratio: 1;
+    border: 1px solid rgba(255,207,106,.16);
+    transform: translate(-50%,-58%) rotate(45deg);
+    box-shadow: 0 0 65px rgba(255,174,70,.08), inset 0 0 55px rgba(255,174,70,.05);
+  }
+  #prologue-screen::after {
+    width: min(64vw, 350px);
+    border-color: rgba(255,207,106,.1);
+    transform: translate(-50%,-58%) rotate(0deg);
+  }
+  .prologue-inner {
+    position: relative; z-index: 1;
+    width: min(100%, 720px);
+    padding: clamp(20px, 4vh, 38px) clamp(18px, 5vw, 42px);
+    border-top: 1px solid rgba(255,207,106,.55);
+    border-bottom: 1px solid rgba(255,207,106,.3);
+    background: linear-gradient(90deg, transparent, rgba(20,14,9,.62) 12%, rgba(20,14,9,.62) 88%, transparent);
+  }
+  .prologue-kicker {
+    color: #d7a94f; font-size: 11px; letter-spacing: 4px;
+    font-weight: 700; margin-bottom: 15px;
+  }
+  #prologue-screen h1 {
+    margin: 0 0 8px; color: #ffdb91;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(32px, 8.5vw, 58px);
+    line-height: 1.04; letter-spacing: 1px;
+    text-shadow: 0 0 30px rgba(255,177,73,.34), 0 3px 12px #000;
+  }
+  .prologue-subtitle {
+    color: #e8c27d; font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(15px, 4vw, 21px); font-style: italic;
+    letter-spacing: 1px; margin-bottom: 20px;
+  }
+  .prologue-rule {
+    width: 92px; height: 2px; margin: 0 auto 20px;
+    background: linear-gradient(90deg, transparent, #d6a64f, transparent);
+  }
+  #prologue-screen .prologue-story {
+    margin: 0 auto 17px; max-width: 590px;
+    color: #e9ddc7; font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(14px, 3.8vw, 17px); line-height: 1.65;
+  }
+  .prologue-quote {
+    margin: 0 auto 20px; max-width: 560px;
+    color: #d9b979; font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(13px, 3.5vw, 15px); font-style: italic; line-height: 1.5;
+  }
+  .prologue-author {
+    margin: 0 auto 18px; padding-top: 13px;
+    border-top: 1px solid rgba(255,207,106,.2);
+    color: #bca987; font-size: 12px; line-height: 1.65;
+  }
+  .prologue-author strong {
+    display: block; color: #ffcf6a; font-size: 15px; letter-spacing: .5px;
+  }
+  .prologue-author a { color: #f3d18d; text-decoration: none; }
+  #prologue-screen button { margin-top: 5px; }
+  #prologue-screen .prologue-secondary {
+    display: block; margin: 12px auto 0; padding: 9px 18px;
+    color: #d8bd83; background: transparent; border: 1px solid rgba(255,207,106,.28);
+    border-radius: 10px; font-size: 12px; letter-spacing: 1px; box-shadow: none;
+  }
+  @media (max-height: 650px) {
+    #prologue-screen { justify-content: flex-start; }
+    .prologue-inner { padding-top: 16px; padding-bottom: 16px; }
+    #prologue-screen .prologue-story { line-height: 1.45; margin-bottom: 10px; }
+    .prologue-quote { margin-bottom: 12px; }
+  }
+
   /* Кнопка на заставке */
   #btn-intro-play {
     position: fixed;
@@ -248,8 +334,40 @@
 
 <div id="death-flash"></div>
 
+<!-- Авторский вступительный экран — часть самой игры и APK -->
+<div class="overlay" id="prologue-screen">
+  <div class="prologue-inner">
+    <div class="prologue-kicker">ИНТЕРАКТИВНОЕ ПРИКЛЮЧЕНИЕ · СЕМЬ ЭПОХ · ОДНА ТАЙНА</div>
+    <h1>СЕМЬ ЧУДЕС</h1>
+    <div class="prologue-subtitle">Наследие Профессора</div>
+    <div class="prologue-rule"></div>
+    <p class="prologue-story">
+      Когда-то люди возводили сооружения, призванные бросить вызов времени:
+      пирамиды среди песков, сады над древним городом, храмы и статуи,
+      о которых рассказывали путешественники. Одни чудеса исчезли,
+      другие остались в истории — но каждое хранит свою загадку.
+      Профессор Никольский обнаружил старинную рукопись: семь утраченных
+      страниц указывают путь к тайне, способной спасти Ариадну.
+      Теперь ему предстоит пройти сквозь века, исследовать забытые места
+      и доказать, что даже самая древняя загадка может быть раскрыта.
+    </p>
+    <div class="prologue-quote">
+      «Камни помнят больше, чем написано в книгах. Но услышать их может
+      лишь тот, кто не боится пройти испытание».
+    </div>
+    <div class="prologue-author">
+      Автор и разработчик
+      <strong>Игорь Ефимов</strong>
+      Telegram: <a href="https://t.me/IgEfR" target="_blank" rel="noopener">@IgEfR</a><br>
+      Открыт к предложениям о работе, новым проектам и профессиональному сотрудничеству.
+    </div>
+    <button id="btn-prologue-play">НАЧАТЬ ПУТЕШЕСТВИЕ</button>
+    <button class="prologue-secondary" id="btn-prologue-tutorial">КАК ИГРАТЬ</button>
+  </div>
+</div>
+
 <!-- Главное меню -->
-<div class="overlay" id="menu-screen">
+<div class="overlay hidden" id="menu-screen">
   <h1>7 ЧУДЕС</h1>
   <h2>Наследие Профессора</h2>
   <p>Профессор Никольский нашёл древние книги о семи чудесах света. Чтобы снять проклятие с Ариадны, он должен проникнуть в прошлое, найти утерянные страницы и избежать смертельных ловушек.</p>
@@ -2490,7 +2608,7 @@
   //  УПРАВЛЕНИЕ
   // ============================================================
   function hideAllOverlays() {
-    ["menu-screen", "tutorial-screen", "win-screen", "death-screen"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    ["prologue-screen", "menu-screen", "tutorial-screen", "win-screen", "death-screen"].forEach(id => document.getElementById(id).classList.add("hidden"));
   }
 
   function showIntro(index) {
@@ -2575,6 +2693,16 @@
       btn.style.display = "none";
     }
   }
+
+  // Первый экран ведёт к текущему чуду, учитывая сохранённый прогресс.
+  document.getElementById("btn-prologue-play").addEventListener("click", () => {
+    const progress = loadProgress();
+    showIntro(progress > 0 ? progress : 0);
+  });
+  document.getElementById("btn-prologue-tutorial").addEventListener("click", () => {
+    document.getElementById("prologue-screen").classList.add("hidden");
+    document.getElementById("tutorial-screen").classList.remove("hidden");
+  });
 
   // Обработчики кнопок
   bindStartAction(document.getElementById("btn-start"), "menu", () => showIntro(0));
