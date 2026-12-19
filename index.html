@@ -333,6 +333,30 @@
   }
   #btn-intro-play.visible { opacity: 1; pointer-events: auto; }
   #btn-intro-play:active { transform: scale(0.95); }
+
+  /* Возврат к первому чуду доступен только на заставках уровней. */
+  #btn-intro-home {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 20px);
+    left: calc(env(safe-area-inset-left, 0px) + 20px);
+    z-index: 30;
+    padding: 11px 18px;
+    border: 1px solid rgba(255,207,106,.65);
+    border-radius: 12px;
+    background: rgba(25,17,9,.88);
+    color: #f3d18d;
+    font-size: clamp(12px, 3.2vw, 15px);
+    font-weight: 700;
+    letter-spacing: .5px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease, transform .1s ease;
+    touch-action: manipulation;
+  }
+  #btn-intro-home.visible { opacity: 1; pointer-events: auto; }
+  #btn-intro-home:active { transform: scale(.96); }
 </style>
 </head>
 <body>
@@ -471,7 +495,8 @@
   <button id="btn-retry">ПОПРОБОВАТЬ СНОВА</button>
 </div>
 
-<!-- Кнопка для заставки -->
+<!-- Кнопки доступны только на заставках уровней -->
+<button id="btn-intro-home" type="button">В НАЧАЛО ИГРЫ</button>
 <button id="btn-intro-play">В ПУТЬ!</button>
 
 <script>
@@ -2300,6 +2325,12 @@
   //  ЗАСТАВКИ (Intro Screens)
   // ============================================================
   const btnIntroPlay = document.getElementById("btn-intro-play");
+  const btnIntroHome = document.getElementById("btn-intro-home");
+  // Возврат к первому чуду — только с заставки, сохранённый прогресс не стирается.
+  btnIntroHome.addEventListener("click", () => {
+    if (State.mode !== "intro") return;
+    showIntro(0);
+  });
   // Единая обработка кнопок перехода: первое касание на iPhone запускает действие.
   function bindStartAction(button, expectedMode, action) {
     const run = (ev) => {
@@ -2649,8 +2680,17 @@
   }
 
   function showIntro(index) {
+    const unlocked = loadProgress();
+    const requested = Number.isInteger(index) ? index : 0;
+    if (requested > unlocked) {
+      showToast("Сначала пройдите предыдущее чудо.", 2600);
+      index = unlocked;
+    } else {
+      index = Math.max(0, requested);
+    }
     State.mode = "intro";
     State.wonderIndex = index;
+    btnIntroHome.classList.add("visible");
     State.introTimer = 0;
     State.level = null;
     State.player = null;
@@ -2677,6 +2717,13 @@
   }
 
   function startGame() {
+    if (State.mode !== "intro") return;
+    if (State.wonderIndex > loadProgress()) {
+      showIntro(loadProgress());
+      showToast("Это чудо ещё закрыто. Пройдите предыдущий этап.", 3000);
+      return;
+    }
+    btnIntroHome.classList.remove("visible");
     btnIntroPlay.classList.remove("visible");
     State.level = buildLevel(State.wonderIndex);
     State.player = createPlayer(State.level.start.x, State.level.start.y);
@@ -2709,6 +2756,8 @@
   }
 
   function goToMenu() {
+    btnIntroHome.classList.remove("visible");
+    btnIntroPlay.classList.remove("visible");
     State.mode = "menu";
     State.level = null;
     State.player = null;
