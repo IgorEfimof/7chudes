@@ -712,13 +712,13 @@
           tile.crumble = true; tile.state = "solid"; tile.timer = 0; tile.gone = false; tile.shake = 0; tile.fall = 0;
           L.platforms.push(tile); L.crumbles.push(tile);
         }
-        if (index !== 1) L.hazards.push(rect(gl, FLOOR_Y[s.f - 1] - 18, 232, 18)); // на втором уровне оставляем безопасный нижний проход
+        if (index !== 1 && index !== 5) L.hazards.push(rect(gl, FLOOR_Y[s.f - 1] - 18, 232, 18)); // на втором и шестом уровнях не ставим длинную полосу шипов
       } else if (s.type === "mover") {
         const gl = s.cx - 130, gr = s.cx + 130;
         const m = rect(gl - 30, fy, 80, T);
         m.mover = true; m.x0 = gl - 30; m.x1 = gr - 50; m.dir = 1; m.speed = 1.15; m.wait = 40;
         L.platforms.push(m); L.movers.push(m);
-        L.hazards.push(rect(gl, FLOOR_Y[s.f - 1] - 18, 260, 18));
+        if (index !== 5) L.hazards.push(rect(gl, FLOOR_Y[s.f - 1] - 18, 260, 18)); // на шестом уровне не перекрываем нижний проход длинными шипами
       } else if (s.type === "rock") {
         L.rocks.push({ cx: s.cx, w: 30, h: 30, y0: ceilY, y: ceilY, fy, state: "idle", timer: 0, vy: 0 });
       } else if (s.type === "fire") {
@@ -2145,7 +2145,17 @@
   //  ЗАСТАВКИ (Intro Screens)
   // ============================================================
   const btnIntroPlay = document.getElementById("btn-intro-play");
-  btnIntroPlay.addEventListener("click", () => { startGame(); });
+  // На iPhone запускаем по первому отпусканию касания; click оставлен как запасной вариант.
+  function bindStartAction(button, expectedMode, action) {
+    const run = (ev) => {
+      if (State.mode !== expectedMode) return;
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      action();
+    };
+    button.addEventListener("pointerup", run);
+    button.addEventListener("click", run);
+  }
+  bindStartAction(btnIntroPlay, "intro", startGame);
 
   // Кинематографичная сцена первой заставки: плато Гизы на закате.
   function drawPyramidIntroScene(cx, cy, scale) {
@@ -2566,7 +2576,7 @@
   }
 
   // Обработчики кнопок
-  document.getElementById("btn-start").addEventListener("click", () => showIntro(0));
+  bindStartAction(document.getElementById("btn-start"), "menu", () => showIntro(0));
   document.getElementById("btn-continue").addEventListener("click", () => showIntro(loadProgress()));
   document.getElementById("btn-tutorial").addEventListener("click", () => {
     document.getElementById("menu-screen").classList.add("hidden");
