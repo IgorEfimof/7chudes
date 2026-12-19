@@ -1066,6 +1066,13 @@
         for (const rune of L.gardenPuzzle.runes) rune.active = false;
       }
     };
+    // Последняя страховка: на предпоследнем этаже седьмого чуда (пол y=270)
+    // полностью удаляем все шипы в полосе этого этажа независимо от источника создания.
+    if (index === 6) {
+      const penultimateFloorY = FLOOR_Y[n - 1];
+      L.hazards = L.hazards.filter(h => h.y < penultimateFloorY - 40 || h.y > penultimateFloorY);
+    }
+
     return L;
   }
 
