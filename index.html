@@ -209,9 +209,15 @@
 
   /* Первый экран игры: исторический пролог и авторская подпись */
   #prologue-screen {
+    position: fixed;
+    inset: 0;
+    height: 100%;
+    min-height: 100%;
     z-index: 25;
     justify-content: center;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: max(26px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
     color: #f7e6c2;
     background:
@@ -288,7 +294,7 @@
   }
   @media (max-height: 650px) {
     #prologue-screen { justify-content: flex-start; }
-    .prologue-inner { padding-top: 16px; padding-bottom: 16px; }
+    .prologue-inner { margin-top: auto; margin-bottom: auto; padding-top: 16px; padding-bottom: 16px; }
     #prologue-screen .prologue-story { line-height: 1.45; margin-bottom: 10px; }
     .prologue-quote { margin-bottom: 12px; }
   }
@@ -782,7 +788,9 @@
           if (index >= 1 && f >= 1 && sw >= 420) pool.push("crumble");
           if (index >= 2) pool.push("rock");
           if (index >= 3) pool.push("fire");
-          if (index >= 4) pool.push("saw");
+          // На седьмом чуде пилы не появляются на самом верхнем этаже:
+          // там нет безопасного пространства для прыжка над препятствием.
+          if (index >= 4 && !(index === 6 && f === n)) pool.push("saw");
           if (index >= 5 && f >= 1 && sw >= 440) pool.push("mover");
           let type;
           if (!introduced && unlock && pool.indexOf(unlock) >= 0) { type = unlock; introduced = true; }
