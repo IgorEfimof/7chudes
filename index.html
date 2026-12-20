@@ -438,7 +438,8 @@
       Telegram: <a href="https://t.me/IgEfR" target="_blank" rel="noopener">@IgEfR</a><br>
       Открыт к предложениям о работе, новым проектам и профессиональному сотрудничеству.
     </div>
-    <button id="btn-prologue-play">НАЧАТЬ ПУТЕШЕСТВИЕ</button>
+    <button id="btn-prologue-play">НОВАЯ ИГРА</button>
+    <button class="prologue-secondary" id="btn-prologue-continue" style="display:none">ПРОДОЛЖИТЬ</button>
     <button class="prologue-secondary" id="btn-prologue-tutorial">КАК ИГРАТЬ</button>
   </div>
   </div>
@@ -589,6 +590,7 @@
   const FLOOR_Y = [780, 610, 440, 270, 100];
   const T = 20;                   // толщина плит
   const SAVE_KEY = "wonders7_progress_v2";
+  const COMPLETED_KEY = "wonders7_completed_v1";
 
   let WORLD_W = 1800;
   const VIEW_W = 700;
@@ -803,6 +805,19 @@
   }
   function saveProgress(idx) {
     try { if (idx > loadProgress()) localStorage.setItem(SAVE_KEY, String(idx)); } catch (e) {}
+  }
+  function resetProgress() {
+    try {
+      localStorage.setItem(SAVE_KEY, "0");
+      localStorage.removeItem(COMPLETED_KEY);
+    } catch (e) {}
+  }
+  function isGameCompleted() {
+    try { return localStorage.getItem(COMPLETED_KEY) === "1"; }
+    catch (e) { return false; }
+  }
+  function markGameCompleted() {
+    try { localStorage.setItem(COMPLETED_KEY, "1"); } catch (e) {}
   }
 
   // --- всплывающие подсказки ---
@@ -1519,6 +1534,7 @@
     Sound.win();
     saveProgress(Math.min(TOTAL_WONDERS - 1, State.wonderIndex + 1));
     const last = State.wonderIndex === TOTAL_WONDERS - 1;
+    if (last) markGameCompleted();
     const wd = WONDERS_DATA[State.wonderIndex];
     document.getElementById("win-title").textContent = last ? "ПРОКЛЯТИЕ СНЯТО!" : "ЧУДО ОТКРЫТО!";
     document.getElementById("win-sub").textContent = last ? "Все семь страниц собраны. Ариадна спасена." : "Страница найдена, проклятие ослаблено.";
@@ -2883,10 +2899,28 @@
     const btn = document.getElementById("btn-continue");
     if (prog > 0) {
       btn.style.display = "";
-      btn.textContent = "ПРОДОЛЖИТЬ: ЧУДО " + (prog + 1);
+      btn.textContent = isGameCompleted() ? "ПОВТОРИТЬ ФИНАЛ · ЧУДО 7" : "ПРОДОЛЖИТЬ: ЧУДО " + (prog + 1);
     } else {
       btn.style.display = "none";
     }
+    refreshPrologueContinue();
+  }
+
+  function refreshPrologueContinue() {
+    const prog = loadProgress();
+    const btn = document.getElementById("btn-prologue-continue");
+    if (!btn) return;
+    if (prog > 0) {
+      btn.style.display = "";
+      btn.textContent = isGameCompleted() ? "ПОВТОРИТЬ ФИНАЛ · ЧУДО 7" : "ПРОДОЛЖИТЬ: ЧУДО " + (prog + 1);
+    } else {
+      btn.style.display = "none";
+    }
+  }
+
+  function continueGame() {
+    const progress = loadProgress();
+    showIntro(progress > 0 ? progress : 0);
   }
 
   // Первый экран ведёт к текущему чуду, учитывая сохранённый прогресс.
@@ -2897,8 +2931,8 @@
     const now = Date.now();
     if (now - prologueStartHandledAt < 700) return;
     prologueStartHandledAt = now;
-    const progress = loadProgress();
-    showIntro(progress > 0 ? progress : 0);
+    resetProgress();
+    showIntro(0);
   }
   // На iPhone запускаем сразу по отпусканию пальца; click оставлен для клавиатуры
   // и браузеров без Pointer Events. Защита не допускает двойного запуска.
@@ -2908,6 +2942,7 @@
     btnProloguePlay.addEventListener("touchend", activateProloguePlay, { passive: false });
   }
   btnProloguePlay.addEventListener("click", activateProloguePlay);
+  document.getElementById("btn-prologue-continue").addEventListener("click", continueGame);
   document.getElementById("btn-prologue-tutorial").addEventListener("click", () => {
     document.getElementById("prologue-screen").classList.add("hidden");
     document.getElementById("tutorial-screen").classList.remove("hidden");
@@ -2916,12 +2951,10 @@
   // Главное меню: используем обычный click, как на уже работающей кнопке «Как играть».
   // Не смешиваем touchend / pointerup / click: на iOS это может давать конфликт событий.
   document.getElementById("btn-start").onclick = function () {
+    resetProgress();
     showIntro(0);
   };
-  document.getElementById("btn-continue").onclick = function () {
-    const progress = loadProgress();
-    showIntro(progress > 0 ? progress : 0);
-  };
+  document.getElementById("btn-continue").onclick = continueGame;
   document.getElementById("btn-tutorial").addEventListener("click", () => {
     document.getElementById("menu-screen").classList.add("hidden");
     document.getElementById("tutorial-screen").classList.remove("hidden");
