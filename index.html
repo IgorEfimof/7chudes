@@ -2896,10 +2896,11 @@
 
   function refreshMenu() {
     const prog = loadProgress();
+    const canContinue = prog > 0 && !isGameCompleted();
     const btn = document.getElementById("btn-continue");
-    if (prog > 0) {
+    if (canContinue) {
       btn.style.display = "";
-      btn.textContent = isGameCompleted() ? "ПОВТОРИТЬ ФИНАЛ · ЧУДО 7" : "ПРОДОЛЖИТЬ: ЧУДО " + (prog + 1);
+      btn.textContent = "ПРОДОЛЖИТЬ: ЧУДО " + (prog + 1);
     } else {
       btn.style.display = "none";
     }
@@ -2910,15 +2911,16 @@
     const prog = loadProgress();
     const btn = document.getElementById("btn-prologue-continue");
     if (!btn) return;
-    if (prog > 0) {
+    if (prog > 0 && !isGameCompleted()) {
       btn.style.display = "";
-      btn.textContent = isGameCompleted() ? "ПОВТОРИТЬ ФИНАЛ · ЧУДО 7" : "ПРОДОЛЖИТЬ: ЧУДО " + (prog + 1);
+      btn.textContent = "ПРОДОЛЖИТЬ: ЧУДО " + (prog + 1);
     } else {
       btn.style.display = "none";
     }
   }
 
   function continueGame() {
+    if (isGameCompleted()) return;
     const progress = loadProgress();
     showIntro(progress > 0 ? progress : 0);
   }
