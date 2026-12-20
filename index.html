@@ -324,7 +324,15 @@
     display: block; color: #ffcf6a; font-size: 15px; letter-spacing: .5px;
   }
   .prologue-author a { color: #f3d18d; text-decoration: none; }
-  #prologue-screen button { margin-top: 5px; }
+  #prologue-screen button {
+    margin-top: 5px;
+    min-height: 60px;
+    min-width: min(100%, 320px);
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    touch-action: manipulation;
+  }
   #prologue-screen .prologue-secondary {
     display: block; margin: 12px auto 0; padding: 9px 18px;
     color: #d8bd83; background: transparent; border: 1px solid rgba(255,207,106,.28);
@@ -2874,10 +2882,24 @@
   }
 
   // Первый экран ведёт к текущему чуду, учитывая сохранённый прогресс.
-  document.getElementById("btn-prologue-play").addEventListener("click", () => {
+  const btnProloguePlay = document.getElementById("btn-prologue-play");
+  let prologueStartHandledAt = 0;
+  function activateProloguePlay(ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    const now = Date.now();
+    if (now - prologueStartHandledAt < 700) return;
+    prologueStartHandledAt = now;
     const progress = loadProgress();
     showIntro(progress > 0 ? progress : 0);
-  });
+  }
+  // На iPhone запускаем сразу по отпусканию пальца; click оставлен для клавиатуры
+  // и браузеров без Pointer Events. Защита не допускает двойного запуска.
+  if (window.PointerEvent) {
+    btnProloguePlay.addEventListener("pointerup", activateProloguePlay);
+  } else {
+    btnProloguePlay.addEventListener("touchend", activateProloguePlay, { passive: false });
+  }
+  btnProloguePlay.addEventListener("click", activateProloguePlay);
   document.getElementById("btn-prologue-tutorial").addEventListener("click", () => {
     document.getElementById("prologue-screen").classList.add("hidden");
     document.getElementById("tutorial-screen").classList.remove("hidden");
