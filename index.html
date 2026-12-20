@@ -183,10 +183,10 @@
   .epilogue-panorama { display: block; width: min(100%, 760px); height: clamp(105px, 22vh, 190px); flex: 0 0 auto; overflow: visible; filter: drop-shadow(0 0 18px rgba(255,190,92,0.16)); }
   .epilogue-rule { width: min(78%, 420px); height: 1px; flex: 0 0 auto; background: linear-gradient(90deg, transparent, rgba(255,207,106,0.8), transparent); }
   .epilogue-window { position: relative; width: min(100%, 660px); flex: 1 1 auto; min-height: 90px; overflow: hidden; mask-image: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent); -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent); }
-  .epilogue-story { position: absolute; left: 0; right: 0; top: 0; color: #e8dcc8; font-family: Georgia, "Times New Roman", serif; font-size: clamp(15px, 3.9vw, 18px); line-height: 1.85; text-align: center; animation: epilogue-rise 216s linear forwards, epilogue-fade-in 2.5s ease-out both; }
+  .epilogue-story { position: absolute; left: 0; right: 0; top: 0; color: #e8dcc8; font-family: Georgia, "Times New Roman", serif; font-size: clamp(15px, 3.9vw, 18px); line-height: 1.85; text-align: center; }
   .epilogue-story p { margin: 0 auto 20px; max-width: 590px; }
   .epilogue-story .chapter { color: #ffcf6a; font-size: 11px; letter-spacing: 3px; margin-bottom: 18px; }
-  .epilogue-ending { color: #ffcf6a; font-family: Georgia, "Times New Roman", serif; font-size: clamp(18px, 4.8vw, 23px); line-height: 1.45; text-shadow: 0 0 22px rgba(255,190,80,0.35); opacity: 0; animation: epilogue-reveal 2.4s ease 213s forwards; margin: 0; flex: 0 0 auto; }
+  .epilogue-ending { color: #ffcf6a; font-family: Georgia, "Times New Roman", serif; font-size: clamp(18px, 4.8vw, 23px); line-height: 1.45; text-shadow: 0 0 22px rgba(255,190,80,0.35); opacity: 0; margin: 0; flex: 0 0 auto; }
   .epilogue-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; flex: 0 0 auto; }
   .epilogue-actions button { padding: 11px 20px; font-size: clamp(12px, 3.5vw, 15px); margin-top: 2px; }
   @keyframes epilogue-rise { from { transform: translateY(100%); } to { transform: translateY(-115%); } }
@@ -1493,15 +1493,23 @@
     State.mode = "epilogue";
     document.getElementById("controls").classList.add("disabled");
     document.getElementById("hud").classList.add("hidden");
+    const screen = document.getElementById("epilogue-screen");
     const story = document.getElementById("epilogue-story");
-    story.style.animation = "none";
-    void story.offsetHeight;
-    story.style.animation = "";
     const ending = document.querySelector(".epilogue-ending");
+
+    // Сбрасываем предыдущий запуск, пока финальный экран ещё скрыт.
+    story.style.animation = "none";
     ending.style.animation = "none";
-    void ending.offsetHeight;
-    ending.style.animation = "";
-    document.getElementById("epilogue-screen").classList.remove("hidden");
+    void story.offsetHeight;
+
+    // Сначала показываем экран, затем запускаем прокрутку после его отрисовки.
+    screen.classList.remove("hidden");
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        story.style.animation = "epilogue-rise 432s linear forwards, epilogue-fade-in 5s ease-out both";
+        ending.style.animation = "epilogue-reveal 2.4s ease 429s forwards";
+      });
+    });
     Sound.epilogue();
   }
 
