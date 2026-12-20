@@ -546,7 +546,6 @@
   </div></div>
   <div class="epilogue-ending">Путешествие окончено.<br>Но история продолжается…</div>
   <div class="epilogue-actions">
-    <button class="secondary" id="btn-epilogue-replay">ПЕРЕЧИТАТЬ ЛЕТОПИСЬ</button>
     <button id="btn-epilogue-menu">В КАБИНЕТ</button>
   </div>
 </div>
@@ -2908,16 +2907,6 @@
   document.getElementById("btn-epilogue").addEventListener("click", () => {
     if (State.mode !== "win" || State.wonderIndex !== TOTAL_WONDERS - 1) return;
     openEpilogue();
-  });
-  document.getElementById("btn-epilogue-replay").addEventListener("click", () => {
-    const story = document.getElementById("epilogue-story");
-    story.style.animation = "none";
-    void story.offsetHeight;
-    story.style.animation = "";
-    const ending = document.querySelector(".epilogue-ending");
-    ending.style.animation = "none";
-    void ending.offsetHeight;
-    ending.style.animation = "";
   });
   document.getElementById("btn-epilogue-menu").addEventListener("click", goToMenu);
   document.getElementById("btn-retry").addEventListener("click", respawn);
