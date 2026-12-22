@@ -194,7 +194,7 @@
   .epilogue-ending { color: #ffcf6a; font-family: Georgia, "Times New Roman", serif; font-size: clamp(18px, 4.8vw, 23px); line-height: 1.45; text-shadow: 0 0 22px rgba(255,190,80,0.35); opacity: 0; margin: 0; flex: 0 0 auto; }
   .epilogue-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; flex: 0 0 auto; }
   .epilogue-actions button { padding: 11px 20px; font-size: clamp(12px, 3.5vw, 15px); margin-top: 2px; }
-  @keyframes epilogue-rise { from { transform: translateY(100%); } to { transform: translateY(-100%); } }
+  @keyframes epilogue-rise { from { transform: translateY(var(--epilogue-start)); } to { transform: translateY(var(--epilogue-end)); } }
   @keyframes epilogue-reveal { to { opacity: 1; } }
 
   /* Стили для экрана инструкции */
@@ -1526,8 +1526,12 @@
     screen.classList.remove("hidden");
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        const distance = screen.clientHeight + story.scrollHeight;
+        const storyHeight = story.scrollHeight;
+        const windowHeight = screen.querySelector(".epilogue-window").clientHeight;
+        const distance = windowHeight + storyHeight;
         const duration = Math.max(1, distance / 14);
+        story.style.setProperty("--epilogue-start", windowHeight + "px");
+        story.style.setProperty("--epilogue-end", -storyHeight + "px");
         story.style.animation = "epilogue-rise " + duration + "s linear forwards";
         ending.style.animation = "epilogue-reveal 2.4s ease " + Math.max(0, duration - 3) + "s forwards";
       });
