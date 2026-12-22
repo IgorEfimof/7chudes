@@ -2984,6 +2984,13 @@
   State.mode = "menu";
   refreshMenu();
   updateHUD();
+
+  // Отдельный режим просмотра финальной летописи по ссылке ?epilogue=preview.
+  // Не меняет сохранённый прогресс и не влияет на обычный запуск игры.
+  if (new URLSearchParams(window.location.search).get("epilogue") === "preview") {
+    openEpilogue();
+  }
+
   rafId = requestAnimationFrame(loop);
 
 })();
